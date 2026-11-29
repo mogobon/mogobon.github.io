@@ -105,6 +105,71 @@ print(dp[W])
 
 時間計算量は O(NW)、空間計算量は O(W)。
 
+### コラム：なぜ初期値が異なるのか？
+
+ナップサックDPでは、重さの総和が「ちょうど j」なのか「j 以下」なのかによって初期値が変わる。どちらも同じ漸化式を使えるが、状態の意味が異なる。
+
+**重さがちょうど j の最大価値**
+
+品物をまだ1つも処理していないとき、選べる集合は空集合のみ。重さ0、価値0なので、dp[0] = 0 となる。一方、正の重さをちょうど実現することはできないため、それ以外は到達不能を表す -INF とする。
+
+~~~python
+dp = [-INF] * (W + 1)
+dp[0] = 0
+# 全品物を処理した後
+ans = max(dp)
+~~~
+
+**重さが j 以下の最大価値**
+
+空集合の重さは0なので、どの容量 j に対しても制約を満たす。価値は0だから、全要素を0で初期化する。
+
+~~~python
+dp = [0] * (W + 1)
+# 全品物を処理した後
+ans = dp[W]
+~~~
+
+例えば W = 5 で、重さ2、価値5の品物を1つ処理した場合：
+
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:560px; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">状態 / 添字</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">1</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">2</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">3</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">4</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">初期状態（ちょうど j）</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">初期状態（j 以下）</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td></tr>
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">更新後（ちょうど j）</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">−∞</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">更新後（j 以下）</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</td></tr>
+</tbody>
+</table>
+</div>
+
+「ちょうど j」では dp[5] は到達不能だが、「j 以下」では dp[5] = 5 となる。
+
+**2つの定義の関係**
+
+重さがちょうど j の最大価値を f(j)、重さが j 以下の最大価値を g(j) とすると、
+
+<div class="math-block">
+$
+g(j)=\max_{0\le k\le j}f(k)
+$
+</div>
+
+したがって求める答えは、
+
+<div class="math-block">
+$
+g(W)=\max_{0\le k\le W}f(k)
+$
+</div>
+
+全要素を0で初期化する実装では、この g を直接計算しているため、最後に dp[W] を取るだけでよい。
+
+**初期値は暗記するものではなく、操作を一度も行っていない時点での状態の定義から導出する。**
+
 ## 3. ABC486 D：レベルを状態とする最小化DP
 
 出典：[ABC486 D](https://atcoder.jp/contests/abc486/tasks/abc486_d)
