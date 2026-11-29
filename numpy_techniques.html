@@ -356,6 +356,38 @@ ans <span class="token operator">=</span> dp<span class="token punctuation">[</s
 <li>np.int64 は固定長整数なので、INF や加算結果がオーバーフローしないようにする。</li>
 <li>NumPyが使える実行環境を選ぶ。小さな配列に対して何度も関数を呼ぶ場合など、必ずしも高速になるとは限らない。</li>
 </ul>
+<h3>np.int64 が表現できる範囲</h3>
+<p>符号付き64ビット整数（np.int64）の値域は、</p>
+<div class="math-block">
+$
+-2^{63}\le x\le 2^{63}-1
+$
+</div>
+<p>具体的には次の範囲。</p>
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left;">項目</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">値</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; font-weight:normal; text-align:left; white-space:nowrap;">最小値</th><td style="border:0; padding:10px 14px; text-align:right;">-9,223,372,036,854,775,808</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; font-weight:normal; text-align:left; white-space:nowrap;">最大値</th><td style="border:0; padding:10px 14px; text-align:right;">9,223,372,036,854,775,807</td></tr>
+</tbody>
+</table>
+</div>
+<p>最大値は約 9.22 × 10^18。10^18 は収まるが、10^19 や 10^20 は収まらない。</p>
+<pre class="language-python"><code class="language-python"><span class="token keyword">import</span> numpy <span class="token keyword">as</span> np
+
+<span class="token keyword">print</span><span class="token punctuation">(</span>np<span class="token punctuation">.</span>iinfo<span class="token punctuation">(</span>np<span class="token punctuation">.</span>int64<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token builtin">min</span><span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>np<span class="token punctuation">.</span>iinfo<span class="token punctuation">(</span>np<span class="token punctuation">.</span>int64<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token builtin">max</span><span class="token punctuation">)</span>
+</code></pre>
+<p>Python の int と異なり、np.int64 の配列演算は範囲を超えるとオーバーフローする。</p>
+<p>DPでは答えだけでなく、途中の計算結果も値域に収まる必要がある。例えば最小化DPで INF = 10**18 を使うなら、次の両方を確認する。</p>
+<ul>
+<li>実現可能なコストの上限が INF 未満であること。</li>
+<li>INF + p が np.int64 の最大値以下であること。</li>
+</ul>
+<p>最大値そのものを INF にすると、INF + p でオーバーフローする可能性があるので注意する。</p>
 <p>上記のNumPy実装のジャッジ上での実行時間は未確認。</p>
 
     <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
