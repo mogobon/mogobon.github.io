@@ -470,6 +470,63 @@ ans <span class="token operator">=</span> dp<span class="token punctuation">[</s
 </code></pre>
 <p>l が N 以上の場合、途中の更新は両方とも空スライスになる。最後のモンスターの必要レベルに到達できない場合は -1 を出力する。</p>
 <p>時間計算量は O(N²)、空間計算量は O(N)。</p>
+<h3>別解：レベルが j 以上になるための最小消費体力</h3>
+<p>これまでの実装では、dp[j] を「レベルがちょうど j になるための最小消費体力」と定義していた。</p>
+<p>ナップサックの「重さが j 以下」の定義と同じように、今回は dp[j] を <strong>レベルが j 以上になるための最小消費体力</strong> と定義する。</p>
+<h4>初期値</h4>
+<p>初期レベルは1なので、レベル0以上、レベル1以上は消費体力0で実現できる。レベル2以上はまだ到達不能である。</p>
+<pre class="language-python"><code class="language-python">dp <span class="token operator">=</span> np<span class="token punctuation">.</span>full<span class="token punctuation">(</span>N <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span> INF<span class="token punctuation">,</span> dtype<span class="token operator">=</span>np<span class="token punctuation">.</span>int64<span class="token punctuation">)</span>
+dp<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">0</span>
+</code></pre>
+<h4>遷移</h4>
+<p>必要レベル l、消費体力 p のモンスターを倒してレベル j 以上になりたいなら、倒す前にレベル l 以上かつ j-1 以上である必要がある。</p>
+<div class="math-block">
+$$
+dp_{\mathrm{new}}[j]=\min\left(dp_{\mathrm{old}}[j],\,dp_{\mathrm{old}}[\max(l,j-1)]+p\right)
+$$
+</div>
+<p>j が l 以下の場合、レベル l 以上を既に達成しているので、正のコスト p を払って倒す必要はない。</p>
+<p>j が l+1 以上の場合、max(l, j-1) = j-1 となるので、</p>
+<div class="math-block">
+$$
+dp_{\mathrm{new}}[j]=\min(dp_{\mathrm{old}}[j],dp_{\mathrm{old}}[j-1]+p)\quad(l+1\le j\le N)
+$$
+</div>
+<p>したがって、NumPyでの更新式は「ちょうど」の定義の場合と同じになる。</p>
+<pre class="language-python"><code class="language-python">dp<span class="token punctuation">[</span>l<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">:</span><span class="token punctuation">]</span> <span class="token operator">=</span> np<span class="token punctuation">.</span>minimum<span class="token punctuation">(</span>dp<span class="token punctuation">[</span>l<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">:</span><span class="token punctuation">]</span><span class="token punctuation">,</span> dp<span class="token punctuation">[</span>l<span class="token punctuation">:</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">+</span> p<span class="token punctuation">)</span>
+</code></pre>
+<h4>全体のコード</h4>
+<p>最後のモンスターを倒すために必要なのはレベル l 以上。dp[l] がその最小消費体力なので、区間の最小値を取る必要はない。</p>
+<pre class="language-python"><code class="language-python"><span class="token keyword">import</span> numpy <span class="token keyword">as</span> np
+
+INF <span class="token operator">=</span> <span class="token number">10</span><span class="token operator">**</span><span class="token number">18</span>
+N <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+dp <span class="token operator">=</span> np<span class="token punctuation">.</span>full<span class="token punctuation">(</span>N <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span> INF<span class="token punctuation">,</span> dtype<span class="token operator">=</span>np<span class="token punctuation">.</span>int64<span class="token punctuation">)</span>
+dp<span class="token punctuation">[</span><span class="token punctuation">:</span><span class="token number">2</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">0</span>
+
+<span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    l<span class="token punctuation">,</span> p <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    dp<span class="token punctuation">[</span>l<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">:</span><span class="token punctuation">]</span> <span class="token operator">=</span> np<span class="token punctuation">.</span>minimum<span class="token punctuation">(</span>dp<span class="token punctuation">[</span>l<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">:</span><span class="token punctuation">]</span><span class="token punctuation">,</span> dp<span class="token punctuation">[</span>l<span class="token punctuation">:</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">+</span> p<span class="token punctuation">)</span>
+
+l<span class="token punctuation">,</span> p <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+ans <span class="token operator">=</span> dp<span class="token punctuation">[</span>l<span class="token punctuation">]</span> <span class="token operator">+</span> p <span class="token keyword">if</span> l <span class="token operator">&lt;=</span> N <span class="token keyword">else</span> INF
+
+<span class="token keyword">print</span><span class="token punctuation">(</span>ans <span class="token keyword">if</span> ans <span class="token operator">&lt;</span> INF <span class="token keyword">else</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span>
+</code></pre>
+<p>時間計算量は O(N²)、空間計算量は O(N)。入力を受け取りながらDPを更新できる。</p>
+<h4>「ちょうど」と「以上」の関係</h4>
+<p>レベルがちょうど j の最小消費体力を f(j)、レベルが j 以上の最小消費体力を g(j) とすると、</p>
+<div class="math-block">
+$$
+g(j)=\min_{j\le k\le N}f(k)
+$$
+</div>
+<p>g は f の右からの累積最小値である。</p>
+<p>さらに、この問題では消費体力が正であり、レベル k を達成するために倒したモンスターの列の末尾を削れば、より低いレベルをより小さいコストで達成できる。よって f(j) は到達可能な範囲で単調非減少であり、j が1以上なら g(j) = f(j) が成立する。</p>
+<p>そのため、この問題に限っては「ちょうど」の定義でも dp[l] を直接取得できる。</p>
+<p><strong>ナップサックでは容量以下の最大値、ABC486 Dではレベル以上の最小値を状態として持つことで、最後の答えを1つの添字から取得できる。</strong></p>
+<p>小さなランダム入力1000件で、全探索による答えと各途中状態が一致することを確認した。ジャッジ上の実行時間は未確認。</p>
 <h2>4. 共通点</h2>
 <div style="overflow-x:auto; margin:1rem 0;">
 <table style="border-collapse:collapse; width:100%; min-width:420px; font-variant-numeric:tabular-nums; border:0;">
