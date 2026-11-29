@@ -6,11 +6,18 @@ tags: [DP, NumPy]
 
 DPの内側のループで、連続する添字に対して同じ演算をしている場合、NumPyで一括更新できることがある。
 
-| 関数 | 意味 |
-|---|---|
-| np.minimum(a, b) | 対応する要素ごとの最小値 |
-| np.maximum(a, b) | 対応する要素ごとの最大値 |
-| a + x | 全要素に x を加算 |
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:300px; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">関数</th><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">意味</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;"><code>np.minimum(a, b)</code></th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">対応する要素ごとの最小値</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;"><code>np.maximum(a, b)</code></th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">対応する要素ごとの最大値</td></tr>
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;"><code>a + x</code></th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">全要素に x を加算</td></tr>
+</tbody>
+</table>
+</div>
 
 ~~~python
 import numpy as np
@@ -54,34 +61,47 @@ print(dp[W])
 
 NumPyでは、遷移元と遷移先をそれぞれスライスとして表現する。
 
-| スライス | 添字の範囲 |
-|---|---|
-| dp[:W-w+1] | 0, ..., W-w |
-| dp[w:] | w, ..., W |
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:300px; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">スライス</th><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">添字の範囲</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;"><code>dp[:-w]</code></th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">0, ..., W-w</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;"><code>dp[w:]</code></th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">w, ..., W</td></tr>
+</tbody>
+</table>
+</div>
 
 例えば W = 5, w = 2, v = 3 の場合：
 
-| 添字 | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---:|---:|---:|---:|---:|---:|
-| 更新前 dp | 0 | 0 | 4 | 4 | 7 | 7 |
-| 選んだ場合 | — | — | 3 | 3 | 7 | 7 |
-| 更新後 dp | 0 | 0 | 4 | 4 | 7 | 7 |
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:560px; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">添字</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">1</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">2</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">3</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">4</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">更新前 dp</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">4</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">4</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">7</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">7</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">選んだ場合</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">—</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">—</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">3</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">3</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">7</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">7</td></tr>
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">更新後 dp</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">4</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">4</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">7</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">7</td></tr>
+</tbody>
+</table>
+</div>
 
 ~~~python
 import numpy as np
 
-N, W = map(int, input().split())
-dp = np.zeros(W+1, dtype=np.int64)
+N, W = list(map(int, input().split()))
+dp = np.zeros(W + 1, dtype=np.int64)
 
 for _ in range(N):
-    w, v = map(int, input().split())
-    if w <= W:
-        dp[w:] = np.maximum(dp[w:], dp[:W-w+1] + v)
+    w, v = list(map(int, input().split()))
+    dp[w:] = np.maximum(dp[w:], dp[:-w] + v)
 
 print(dp[W])
 ~~~
 
-右辺の計算が完了してから左辺に代入されるため、同じ品物を複数回選ぶことはない。明示的なコピーも降順ループも不要。
+この問題では重さ w は1以上なので、dp[:-w] で末尾 w 要素を除いた配列を取得できる。右辺の計算が完了してから左辺に代入されるため、同じ品物を複数回選ぶことはない。明示的なコピーも降順ループも不要。
 
 時間計算量は O(NW)、空間計算量は O(W)。
 
@@ -133,16 +153,30 @@ dp[l+1:] = np.minimum(dp[l+1:], dp[l:-1] + p)
 
 例えば N = 5, l = 2, p = 2 の場合：
 
-| レベル | 0 | 1 | 2 | 3 | 4 | 5 |
-|---|---:|---:|---:|---:|---:|---:|
-| 更新前 dp | INF | 0 | 3 | 8 | 15 | INF |
-| 倒す場合 | — | — | — | 5 | 10 | 17 |
-| 更新後 dp | INF | 0 | 3 | 5 | 10 | 17 |
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:560px; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">レベル</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">1</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">2</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">3</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">4</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">更新前 dp</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">INF</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">3</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">8</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">15</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">INF</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">倒す場合</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">—</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">—</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">—</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">10</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">17</td></tr>
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">更新後 dp</th><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">INF</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">0</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">3</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">5</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">10</td><td style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">17</td></tr>
+</tbody>
+</table>
+</div>
 
-| スライス | 添字の範囲 |
-|---|---|
-| dp[l:-1] | l, ..., N-1 |
-| dp[l+1:] | l+1, ..., N |
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:300px; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">スライス</th><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">添字の範囲</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;"><code>dp[l:-1]</code></th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">l, ..., N-1</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;"><code>dp[l+1:]</code></th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">l+1, ..., N</td></tr>
+</tbody>
+</table>
+</div>
 
 ### 全体のコード
 
@@ -173,13 +207,20 @@ l が N 以上の場合、途中の更新は両方とも空スライスになる
 
 ## 4. 共通点
 
-| | ナップサック | ABC486 D |
-|---|---|---|
-| 状態 | 容量 | レベル |
-| 遷移先 | j+w | lv+1 |
-| 最適化 | max | min |
-| 一括更新 | np.maximum | np.minimum |
-| 遷移元と遷移先の差 | w | 1 |
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:420px; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;"></th><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">ナップサック</th><th scope="col" style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">ABC486 D</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">状態</th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">容量</td><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">レベル</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">遷移先</th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">j+w</td><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">lv+1</td></tr>
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">最適化</th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">max</td><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">min</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">一括更新</th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;"><code>np.maximum</code></td><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;"><code>np.minimum</code></td></tr>
+<tr><th scope="row" style="border:0; padding:10px 14px; text-align:left; font-weight:normal; white-space:nowrap;">遷移元と遷移先の差</th><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">w</td><td style="border:0; padding:10px 14px; text-align:left; white-space:nowrap;">1</td></tr>
+</tbody>
+</table>
+</div>
 
 **一定の添字差を持つDPの遷移は、2つのスライスの演算として表現できる。**
 
