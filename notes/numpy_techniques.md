@@ -105,32 +105,132 @@ print(dp[W])
 
 時間計算量は O(NW)、空間計算量は O(W)。
 
-### コラム：なぜ初期値が異なるのか？
+### コラム：なぜ dp[W] を取るだけでいいのか？
 
-ナップサックDPでは、重さの総和が「ちょうど j」なのか「j 以下」なのかによって初期値が変わる。どちらも同じ漸化式を使えるが、状態の意味が異なる。
+これは **dp[j] の定義が「重さがちょうど j」ではなく「重さが j 以下」だから**である。
 
-**重さがちょうど j の最大価値**
+#### 1. DPの定義による違い
 
-品物をまだ1つも処理していないとき、選べる集合は空集合のみ。重さ0、価値0なので、dp[0] = 0 となる。一方、正の重さをちょうど実現することはできないため、それ以外は到達不能を表す -INF とする。
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:440px; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left;">状態の定義</th><th scope="col" style="border:0; padding:10px 14px; text-align:left;">初期化</th><th scope="col" style="border:0; padding:10px 14px; text-align:left;">答え</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; font-weight:normal; text-align:left;">重さがちょうど j の最大価値</th><td style="border:0; padding:10px 14px;"><code>dp[0]=0</code>、他は <code>-INF</code></td><td style="border:0; padding:10px 14px;"><code>max(dp)</code></td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; font-weight:normal; text-align:left;">重さが j 以下の最大価値</th><td style="border:0; padding:10px 14px;">全要素を <code>0</code></td><td style="border:0; padding:10px 14px;"><code>dp[W]</code></td></tr>
+</tbody>
+</table>
+</div>
+
+今回のコードは、
 
 ~~~python
+dp = np.zeros(W + 1, dtype=np.int64)
+~~~
+
+なので後者に該当する。
+
+#### 2. なぜ全要素を0にするとよいのか
+
+例えば、重さ2、価値5の品物が1つだけあるとする。
+
+<div id="knapsack-init-demo" style="margin:1em 0; border:1px solid #94a3b8; border-radius:10px; padding:12px;">
+<style>
+#knapsack-init-demo .knap-choice { display:inline-block; padding:8px 12px; margin:3px; border:1px solid #94a3b8; border-radius:6px; cursor:pointer; }
+#knapsack-init-demo input[type=radio] { position:absolute; opacity:0; width:1px; height:1px; }
+#knapsack-init-demo input:focus-visible + label { outline:2px solid #3182ce; outline-offset:2px; }
+#knap-mode-le:checked + label, #knap-mode-eq:checked + label { background:#3182ce; color:#fff; border-color:#3182ce; }
+#knapsack-init-demo .knap-panel { display:none; margin-top:12px; overflow-x:auto; }
+#knap-mode-le:checked ~ .knap-le, #knap-mode-eq:checked ~ .knap-eq { display:block; }
+</style>
+<input type="radio" name="knapsack-init-mode" id="knap-mode-eq"><label class="knap-choice" for="knap-mode-eq">ちょうど j</label>
+<input type="radio" name="knapsack-init-mode" id="knap-mode-le" checked><label class="knap-choice" for="knap-mode-le">j 以下</label>
+<div class="knap-panel knap-eq">
+<svg viewBox="0 0 550 208" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="重さがちょうどjのDP遷移" style="display:block; width:100%; height:auto; min-width:330px; max-width:680px; margin:0 auto;" font-family="sans-serif" fill="currentColor">
+<defs><marker id="knap-arrow-eq" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#16834c"/></marker></defs>
+<text x="65" y="66" text-anchor="end" font-size="13">初期値</text>
+<text x="65" y="177" text-anchor="end" font-size="13">更新後</text><text x="102" y="23" text-anchor="middle" font-size="14">0</text>
+<rect x="71" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="102" y="65" text-anchor="middle" font-size="19">0</text>
+<rect x="71" y="148" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".12" stroke="#94a3b8"/>
+<text x="102" y="175" text-anchor="middle" font-size="19">0</text><text x="177" y="23" text-anchor="middle" font-size="14">1</text>
+<rect x="146" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="177" y="65" text-anchor="middle" font-size="19">−∞</text>
+<rect x="146" y="148" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".12" stroke="#94a3b8"/>
+<text x="177" y="175" text-anchor="middle" font-size="19">−∞</text><text x="252" y="23" text-anchor="middle" font-size="14">2</text>
+<rect x="221" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="252" y="65" text-anchor="middle" font-size="19">−∞</text>
+<rect x="221" y="148" width="62" height="43" rx="5" fill="#16834c" fill-opacity=".12" stroke="#16834c"/>
+<text x="252" y="175" text-anchor="middle" font-size="19">5</text><text x="327" y="23" text-anchor="middle" font-size="14">3</text>
+<rect x="296" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="327" y="65" text-anchor="middle" font-size="19">−∞</text>
+<rect x="296" y="148" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".12" stroke="#94a3b8"/>
+<text x="327" y="175" text-anchor="middle" font-size="19">−∞</text><text x="402" y="23" text-anchor="middle" font-size="14">4</text>
+<rect x="371" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="402" y="65" text-anchor="middle" font-size="19">−∞</text>
+<rect x="371" y="148" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".12" stroke="#94a3b8"/>
+<text x="402" y="175" text-anchor="middle" font-size="19">−∞</text><text x="477" y="23" text-anchor="middle" font-size="14">5</text>
+<rect x="446" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="477" y="65" text-anchor="middle" font-size="19">−∞</text>
+<rect x="446" y="148" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".12" stroke="#94a3b8"/>
+<text x="477" y="175" text-anchor="middle" font-size="19">−∞</text><path d="M102 82 L252 145" stroke="#16834c" stroke-width="1.7" fill="none" marker-end="url(#knap-arrow-eq)"/><text x="177" y="106" font-size="12" fill="#16834c" text-anchor="middle">+5</text></svg>
+<p>dp[5] = −INF なので、配列全体の最大値を取得する必要がある。答えは max(dp) = 5。</p>
+</div>
+<div class="knap-panel knap-le">
+<svg viewBox="0 0 550 208" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="重さがj以下のDP遷移" style="display:block; width:100%; height:auto; min-width:330px; max-width:680px; margin:0 auto;" font-family="sans-serif" fill="currentColor">
+<defs><marker id="knap-arrow-le" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#16834c"/></marker></defs>
+<text x="65" y="66" text-anchor="end" font-size="13">初期値</text>
+<text x="65" y="177" text-anchor="end" font-size="13">更新後</text><text x="102" y="23" text-anchor="middle" font-size="14">0</text>
+<rect x="71" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="102" y="65" text-anchor="middle" font-size="19">0</text>
+<rect x="71" y="148" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".12" stroke="#94a3b8"/>
+<text x="102" y="175" text-anchor="middle" font-size="19">0</text><text x="177" y="23" text-anchor="middle" font-size="14">1</text>
+<rect x="146" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="177" y="65" text-anchor="middle" font-size="19">0</text>
+<rect x="146" y="148" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".12" stroke="#94a3b8"/>
+<text x="177" y="175" text-anchor="middle" font-size="19">0</text><text x="252" y="23" text-anchor="middle" font-size="14">2</text>
+<rect x="221" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="252" y="65" text-anchor="middle" font-size="19">0</text>
+<rect x="221" y="148" width="62" height="43" rx="5" fill="#16834c" fill-opacity=".12" stroke="#16834c"/>
+<text x="252" y="175" text-anchor="middle" font-size="19">5</text><text x="327" y="23" text-anchor="middle" font-size="14">3</text>
+<rect x="296" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="327" y="65" text-anchor="middle" font-size="19">0</text>
+<rect x="296" y="148" width="62" height="43" rx="5" fill="#16834c" fill-opacity=".12" stroke="#16834c"/>
+<text x="327" y="175" text-anchor="middle" font-size="19">5</text><text x="402" y="23" text-anchor="middle" font-size="14">4</text>
+<rect x="371" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="402" y="65" text-anchor="middle" font-size="19">0</text>
+<rect x="371" y="148" width="62" height="43" rx="5" fill="#16834c" fill-opacity=".12" stroke="#16834c"/>
+<text x="402" y="175" text-anchor="middle" font-size="19">5</text><text x="477" y="23" text-anchor="middle" font-size="14">5</text>
+<rect x="446" y="38" width="62" height="43" rx="5" fill="#94a3b8" fill-opacity=".10" stroke="#94a3b8"/>
+<text x="477" y="65" text-anchor="middle" font-size="19">0</text>
+<rect x="446" y="148" width="62" height="43" rx="5" fill="#16834c" fill-opacity=".12" stroke="#16834c"/>
+<text x="477" y="175" text-anchor="middle" font-size="19">5</text><path d="M102 82 L252 145" stroke="#16834c" stroke-width="1.7" fill="none" marker-end="url(#knap-arrow-le)"/><text x="177" y="106" font-size="12" fill="#16834c" text-anchor="middle">+5</text><path d="M177 82 L327 145" stroke="#16834c" stroke-width="1.7" fill="none" marker-end="url(#knap-arrow-le)"/><text x="252" y="106" font-size="12" fill="#16834c" text-anchor="middle">+5</text><path d="M252 82 L402 145" stroke="#16834c" stroke-width="1.7" fill="none" marker-end="url(#knap-arrow-le)"/><text x="327" y="106" font-size="12" fill="#16834c" text-anchor="middle">+5</text><path d="M327 82 L477 145" stroke="#16834c" stroke-width="1.7" fill="none" marker-end="url(#knap-arrow-le)"/><text x="402" y="106" font-size="12" fill="#16834c" text-anchor="middle">+5</text></svg>
+<p>dp[5] = 5 なので、そのまま答えを取得できる。</p>
+</div>
+<p style="font-size:.88em; opacity:.75; margin:8px 0 0;">重さ2、価値5の品物による更新（W = 5）。矢印は品物を選んだ場合の遷移。ボタンで状態の定義を切り替えられる。</p>
+</div>
+
+品物を何も選ばない場合、重さは0、価値は0。
+
+重さが **j 以下**という条件なら、どの容量でも空集合は条件を満たす。だから全要素を0で初期化できる。
+
+一方、重さが **ちょうど j** という条件なら、品物をまだ1つも処理していないときに実現可能なのは重さ0だけである。dp[0] = 0 とし、正の重さは到達不能を表す -INF にする。
+
+~~~python
+# 重さがちょうど j
 dp = [-INF] * (W + 1)
 dp[0] = 0
-# 全品物を処理した後
-ans = max(dp)
+# 全品物を処理した後は max(dp)
 ~~~
-
-**重さが j 以下の最大価値**
-
-空集合の重さは0なので、どの容量 j に対しても制約を満たす。価値は0だから、全要素を0で初期化する。
 
 ~~~python
+# 重さが j 以下
 dp = [0] * (W + 1)
-# 全品物を処理した後
-ans = dp[W]
+# 全品物を処理した後は dp[W]
 ~~~
 
-例えば W = 5 で、重さ2、価値5の品物を1つ処理した場合：
+図の数値を表にまとめると、次のようになる。
 
 <div style="overflow-x:auto; margin:1rem 0;">
 <table style="border-collapse:collapse; width:100%; min-width:560px; font-variant-numeric:tabular-nums; border:0;">
@@ -146,29 +246,31 @@ ans = dp[W]
 </table>
 </div>
 
-「ちょうど j」では dp[5] は到達不能だが、「j 以下」では dp[5] = 5 となる。
+#### 3. 数学的な関係
 
-**2つの定義の関係**
-
-重さがちょうど j の最大価値を f(j)、重さが j 以下の最大価値を g(j) とすると、
+「ちょうど j」のDPを f(j)、「j 以下」のDPを g(j) とすると、
 
 <div class="math-block">
-$
+$$
 g(j)=\max_{0\le k\le j}f(k)
-$
+$$
 </div>
 
-したがって求める答えは、
+つまり、g は f の累積最大値になっている。
+
+求めたい答えは、
 
 <div class="math-block">
-$
-g(W)=\max_{0\le k\le W}f(k)
-$
+$$
+\boxed{g(W)=\max_{0\le k\le W}f(k)}
+$$
 </div>
 
-全要素を0で初期化する実装では、この g を直接計算しているため、最後に dp[W] を取るだけでよい。
+今回の実装では、この g を直接計算している。
 
-**初期値は暗記するものではなく、操作を一度も行っていない時点での状態の定義から導出する。**
+**漸化式が同じでも、初期条件によってDPの状態が持つ意味が変わる。**
+
+初期値は暗記するものではなく、操作を一度も行っていない時点での状態の定義から導出する。
 
 ## 3. ABC486 D：レベルを状態とする最小化DP
 
@@ -303,9 +405,9 @@ l が N 以上の場合、途中の更新は両方とも空スライスになる
 符号付き64ビット整数（np.int64）の値域は、
 
 <div class="math-block">
-$
+$$
 -2^{63}\le x\le 2^{63}-1
-$
+$$
 </div>
 
 具体的には次の範囲。
