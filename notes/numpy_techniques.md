@@ -233,4 +233,46 @@ l が N 以上の場合、途中の更新は両方とも空スライスになる
 - np.int64 は固定長整数なので、INF や加算結果がオーバーフローしないようにする。
 - NumPyが使える実行環境を選ぶ。小さな配列に対して何度も関数を呼ぶ場合など、必ずしも高速になるとは限らない。
 
+### np.int64 が表現できる範囲
+
+符号付き64ビット整数（np.int64）の値域は、
+
+<div class="math-block">
+$
+-2^{63}\le x\le 2^{63}-1
+$
+</div>
+
+具体的には次の範囲。
+
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; border:0;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="border:0; padding:10px 14px; text-align:left;">項目</th><th scope="col" style="border:0; padding:10px 14px; text-align:right; white-space:nowrap;">値</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="border:0; padding:10px 14px; font-weight:normal; text-align:left; white-space:nowrap;">最小値</th><td style="border:0; padding:10px 14px; text-align:right;">-9,223,372,036,854,775,808</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="border:0; padding:10px 14px; font-weight:normal; text-align:left; white-space:nowrap;">最大値</th><td style="border:0; padding:10px 14px; text-align:right;">9,223,372,036,854,775,807</td></tr>
+</tbody>
+</table>
+</div>
+
+最大値は約 9.22 × 10^18。10^18 は収まるが、10^19 や 10^20 は収まらない。
+
+~~~python
+import numpy as np
+
+print(np.iinfo(np.int64).min)
+print(np.iinfo(np.int64).max)
+~~~
+
+Python の int と異なり、np.int64 の配列演算は範囲を超えるとオーバーフローする。
+
+DPでは答えだけでなく、途中の計算結果も値域に収まる必要がある。例えば最小化DPで INF = 10**18 を使うなら、次の両方を確認する。
+
+- 実現可能なコストの上限が INF 未満であること。
+- INF + p が np.int64 の最大値以下であること。
+
+最大値そのものを INF にすると、INF + p でオーバーフローする可能性があるので注意する。
+
 上記のNumPy実装のジャッジ上での実行時間は未確認。
