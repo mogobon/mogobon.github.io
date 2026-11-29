@@ -369,6 +369,85 @@ $$
 <h3>学び</h3>
 <p>「昇順でいいのでは？」と思ったとき、昇順でうまくいかない反例を作ることを疎かにした。</p>
 <p>順序に関する仮説を検証するときは、先に行った操作が、後の操作を妨げるケースを考える。</p>
+<h2>3. ABC486 D：優先度付きキューによる貪欲法（2026/11/29）</h2>
+<p>出典：<a href="https://atcoder.jp/contests/abc486/tasks/abc486_d">ABC486 D</a></p>
+<h3>仮説</h3>
+<p>モンスターの必要レベルを L、消費体力を P とする。(L, P) を優先度付きキューに入れ、L の昇順、L が等しければ P の昇順で倒せばよいのではないか。</p>
+<pre class="language-python"><code class="language-python"><span class="token keyword">for</span> i <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    heappush<span class="token punctuation">(</span>que<span class="token punctuation">,</span> <span class="token punctuation">(</span>L<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span> P<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+</code></pre>
+<h3>反例1：出現順序だけを変える</h3>
+<p>L, P を固定し、最後のモンスターを除いて出現順序だけを変える。初期レベルは1で、モンスターを1体倒すとレベルが1上がる。</p>
+<table>
+<thead>
+<tr>
+<th>ケース</th>
+<th>1体目 (L, P)</th>
+<th>2体目 (L, P)</th>
+<th>最後 (L, P)</th>
+<th style="text-align:right">正解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>(1, 1)</td>
+<td>(2, 1)</td>
+<td>(3, 1)</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>B</td>
+<td>(2, 1)</td>
+<td>(1, 1)</td>
+<td>(3, 1)</td>
+<td style="text-align:right">-1</td>
+</tr>
+</tbody>
+</table>
+<p>ケースAでは順番に倒すことでレベル3に到達できる。</p>
+<p>ケースBでは最初のモンスターを倒せず、2体目を倒してもレベル2にしかならないため、最後のモンスターを倒せない。</p>
+<p>しかし、優先度付きキューから取り出す順序はどちらも (1, 1), (2, 1), (3, 1) であり、同じ答えを返してしまう。</p>
+<pre class="language-text"><code class="language-text">3
+2 1
+1 1
+3 1
+</code></pre>
+<p>誤った出力：3</p>
+<p>正解：-1</p>
+<h3>反例2：L の小さいものを優先しても最適とは限らない</h3>
+<p>仮に出現順序を無視できたとしても、L の小さいものを優先すること自体が最適とは限らない。</p>
+<pre class="language-text"><code class="language-text">4
+1 1
+1 2
+2 1
+3 1
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>選択</th>
+<th>倒すモンスター（1-indexed）</th>
+<th style="text-align:right">消費体力の総和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>優先度付きキュー</td>
+<td>1, 2, 4</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>最適解</td>
+<td>1, 3, 4</td>
+<td style="text-align:right">3</td>
+</tr>
+</tbody>
+</table>
+<p>レベル2になった時点では、L = 1 のモンスターも L = 2 のモンスターも倒せる。どちらを倒してもレベルは1上がるので、L が小さいことを優先する根拠はない。</p>
+<h3>学び</h3>
+<p><strong>アルゴリズムが捨てている情報だけを変化させ、正解が変化しないか検証する。</strong></p>
+<p>今回は (L, P) を優先度付きキューに入れることで出現順序の情報を捨てていた。L, P を固定して順序だけを入れ替えれば、反例を作ることができる。</p>
 <h2>反例を作るための方針</h2>
 <table>
 <thead>
@@ -385,6 +464,10 @@ $$
 <tr>
 <td>操作の順序</td>
 <td>先の操作が後の操作を妨げるケースを考える</td>
+</tr>
+<tr>
+<td>情報を捨てる操作（ソート・優先度付きキューなど）</td>
+<td>捨てた情報だけを変化させ、正解が変化しないか検証する</td>
 </tr>
 </tbody>
 </table>
