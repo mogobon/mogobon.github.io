@@ -331,6 +331,8 @@ $$
 <h3>辺の重みを昇順に処理する</h3>
 <p>辺の重みは最大 10^9 なので、重みをそのまま添字とする密な二次元配列は現実的ではない。</p>
 <p>ナップサック DP で品物の処理順序を固定するように、今回は辺の重みの昇順に処理する。</p>
+<h4>① すべての辺の重みが異なる場合</h4>
+<p>まず、すべての辺の重みが異なる場合を考える。最小全域木を求めるクラスカル法と同じように、辺を重みの昇順に処理することを考える（今回は Union-Find や最小全域木そのものを使うわけではない）。</p>
 <p>重み w の辺を処理する直前には、w より小さい重みの辺をすべて処理済みである。その時点で dp[u] を、処理済みの辺だけを使って頂点 u に到達する歩道の重みの総和の最大値とすれば、どの候補も重み w の辺へ遷移できる。</p>
 <p>したがって、最後の辺の重みごとに値を保存する必要はなく、頂点ごとの最大値だけを保持すればよい。</p>
 <div class="math-block">
@@ -341,7 +343,16 @@ dp'[v]&=\max(dp[v],\,dp[u]+w)
 \end{aligned}
 $$
 </div>
-<p>ただし、同じ重みの辺を連続して通ることはできない。重みが等しい辺は、すべて更新前の dp を参照して遷移候補を求め、その後にまとめて反映する。</p>
+<p>この場合は、辺を1本ずつ処理し、その場で DP を更新できる。ただし、無向辺の両方向の遷移は更新前の値から同時に計算する。</p>
+<pre class="language-python"><code class="language-python"><span class="token keyword">for</span> c<span class="token punctuation">,</span> u<span class="token punctuation">,</span> v <span class="token keyword">in</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>edges<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    dp<span class="token punctuation">[</span>u<span class="token punctuation">]</span><span class="token punctuation">,</span> dp<span class="token punctuation">[</span>v<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">(</span>
+        <span class="token builtin">max</span><span class="token punctuation">(</span>dp<span class="token punctuation">[</span>u<span class="token punctuation">]</span><span class="token punctuation">,</span> dp<span class="token punctuation">[</span>v<span class="token punctuation">]</span> <span class="token operator">+</span> c<span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token builtin">max</span><span class="token punctuation">(</span>dp<span class="token punctuation">[</span>v<span class="token punctuation">]</span><span class="token punctuation">,</span> dp<span class="token punctuation">[</span>u<span class="token punctuation">]</span> <span class="token operator">+</span> c<span class="token punctuation">)</span>
+    <span class="token punctuation">)</span>
+</code></pre>
+<h4>② 同じ重みの辺が存在する場合</h4>
+<p>昇順ソートで保証されるのは狭義単調増加ではなく、単調非減少である。同じ重みの辺が存在すると、①のように1本ずつ更新する方法では不正な遷移が発生する。</p>
+<p>例えば、重み10の辺が2本並んでいるとする。初期状態の dp が [0, 0, 0] なら、1本目の辺の処理後は [10, 10, 0]、2本目の処理後は [10, 10, 20] となる。しかし、重み10の辺を連続して通ることはできない。</p>
 <div style="max-width:340px;margin:1.2em auto">
 <svg viewBox="0 0 340 95" role="img" aria-label="重み10の辺が2本並ぶグラフ。同じ重みを連続して使うことはできない" style="width:100%;height:auto">
 <path d="M35 37 H305" stroke="currentColor" stroke-width="2"/>
@@ -351,6 +362,11 @@ $$
 <text x="170" y="81" text-anchor="middle" font-size="13" fill="#b91c1c">10 → 10 は不可</text>
 </svg>
 </div>
+<ul>
+<li>遷移元として使いたい情報：現在の重みより小さい辺で構成された歩道</li>
+<li>遷移元として使ってはいけない情報：現在の重みの辺を使って更新された歩道</li>
+</ul>
+<p>したがって、同じ重みの辺を処理している間は dp を固定する必要がある。重みが等しい辺を groupby でまとめ、更新前の dp から求めた遷移候補の最大値を ndp に保存し、その後にまとめて反映する。上の反例では、正しい処理後の dp は [10, 10, 10] となる。</p>
 <h3>実装</h3>
 <pre class="language-python"><code class="language-python"><span class="token keyword">from</span> itertools <span class="token keyword">import</span> groupby
 <span class="token keyword">from</span> collections <span class="token keyword">import</span> defaultdict
