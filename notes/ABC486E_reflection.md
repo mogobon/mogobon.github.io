@@ -229,6 +229,7 @@ $$
 
 ~~~python
 from itertools import groupby
+from collections import defaultdict
 
 def solve():
     N, M = map(int, input().split())
@@ -241,13 +242,14 @@ def solve():
     dp = [0] * N
 
     for c, group in groupby(edges, key=lambda e: e[0]):
-        updates = []
-        for _, u, v in group:
-            updates.append((u, dp[v] + c))
-            updates.append((v, dp[u] + c))
+        ndp = defaultdict(int)
 
-        for u, val in updates:
-            dp[u] = max(dp[u], val)
+        for _, u, v in group:
+            ndp[u] = max(ndp[u], dp[v] + c)
+            ndp[v] = max(ndp[v], dp[u] + c)
+
+        for u in ndp:
+            dp[u] = max(dp[u], ndp[u])
 
     print(max(dp))
 
