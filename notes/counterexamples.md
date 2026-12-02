@@ -193,6 +193,167 @@ L, P を固定し、最後のモンスターを除いて出現順序だけを変
 
 今回は (L, P) を優先度付きキューに入れることで出現順序の情報を捨てていた。L, P を固定して順序だけを入れ替えれば、反例を作ることができる。
 
+## 4. 半額券は、最安ルートを決めてから？（2026/12/03）
+
+### 問題（ABC D 相当・オリジナル）
+
+町 1 から町 N へ移動したい。道路は双方向で、通行料は正整数。半額券を1回だけ使うと、その道路の通行料 w が floor(w/2) 円になる。支払額の最小値を求めよ。
+
+- 入力：1行目に N M、続く M 行に道路 u v w。
+- 制約：連結な単純グラフ。2 ≤ N ≤ 2×10^5、M ≤ 2×10^5、1 ≤ w ≤ 10^9。
+- 出力：最小支払額を1行に出力する。
+
+### 仮説
+
+まず定価で最安のルートを選び、そのルートで最も高い道路に半額券を使えばよい。定価最安のルートが複数なら、割引後に最も安くなるものを選ぶ。
+
+この仮説が初めて崩れる例を、できるだけ少ない町で作ってみよう。
+
+### 反例を作るおもちゃ
+
+三角形と二股を切り替え、各辺の重みを変えて実験できる。「次へ」で定価最短路を選ぶ場合と、もう一方のルートに半額券を使う場合を比較する。
+
+<div id="coupon-lab" style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:1.2em 0;font-size:.95em">
+<div class="coupon-controls"><button type="button" data-shape="triangle" aria-pressed="true">三角形（3頂点）</button><button type="button" data-shape="diamond" aria-pressed="false">二股（4頂点）</button></div>
+<div id="coupon-step" style="text-align:center;font-weight:bold;margin:12px 0">STEP 1 / 4：元のグラフ</div>
+<svg id="coupon-graph" viewBox="0 0 340 210" role="img" aria-label="町1から町3への三角形の道路" style="display:block;width:100%;max-width:460px;height:auto;margin:auto"><g stroke="#94a3b8" stroke-width="2.5"><path d="M30 150 L170 35 L310 150 Z" fill="none"/></g><g fill="#64748b"><circle cx="30" cy="150" r="17"/><circle cx="170" cy="35" r="17"/><circle cx="310" cy="150" r="17"/></g><g text-anchor="middle" fill="white" font-size="15"><text x="30" y="155">1</text><text x="170" y="40">2</text><text x="310" y="155">3</text></g><g text-anchor="middle" fill="currentColor" font-size="15"><text x="88" y="85">2</text><text x="252" y="85">2</text><text x="170" y="175">5</text></g></svg>
+<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:.82em"><span style="color:#2563eb">● 定価最短路</span><span style="color:#b45309">● 半額券</span><span style="color:#15803d">● 比較する別ルート</span></div>
+<div id="coupon-weights" style="margin:12px 0"></div>
+<div id="coupon-costs" class="coupon-costs" aria-live="polite"></div>
+<div id="coupon-message" aria-live="polite" style="margin:12px 0;min-height:3em"></div>
+<div class="coupon-controls"><button type="button" id="coupon-back">戻る</button><button type="button" id="coupon-next">次へ</button><button type="button" id="coupon-reset">初期の反例に戻す</button></div>
+<noscript>三角形の定価最短路は 2+2=4 円、割引後は 3 円。直通の定価は 5 円、割引後は 2 円。</noscript>
+</div>
+
+<style>
+#coupon-lab *{box-sizing:border-box}
+#coupon-lab .coupon-controls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#coupon-lab button{font:inherit;font-size:.88em;padding:8px 10px;border:1px solid #94a3b8;border-radius:8px;color:#334155;background:#fff;cursor:pointer}
+#coupon-lab button[aria-pressed=true],#coupon-lab #coupon-next:not(:disabled){background:#2563eb;color:white;border-color:#2563eb}
+#coupon-lab button:disabled{opacity:.4;cursor:default}
+#coupon-lab .coupon-weight{display:grid;grid-template-columns:70px minmax(0,1fr) 28px;gap:6px;align-items:center;margin:8px 0}
+#coupon-lab input[type=range]{width:100%;min-width:0;accent-color:#2563eb}
+#coupon-lab .coupon-costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#coupon-lab .coupon-cost{border:1px solid #cbd5e1;border-radius:8px;padding:9px;min-width:0;overflow-wrap:anywhere}
+#coupon-lab .coupon-cost strong{display:block;font-size:1.4em;font-variant-numeric:tabular-nums}
+#coupon-lab .coupon-result{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #cbd5e1;padding-top:8px}
+</style>
+
+<script>
+(function(){
+  const root=document.getElementById('coupon-lab');
+  if(!root)return;
+  const $=id=>document.getElementById('coupon-'+id);
+  const configs={
+    triangle:{nodes:[[30,150],[170,35],[310,150]],edges:[[0,1,88,82],[1,2,252,82],[0,2,170,150]],routes:[[0,1],[2]],names:['1 → 2 → 3','1 → 3'],weights:[2,2,5]},
+    diamond:{nodes:[[30,105],[170,30],[170,180],[310,105]],edges:[[0,1,88,59],[1,3,252,59],[0,2,88,154],[2,3,252,154]],routes:[[2,3],[0,1]],names:['1 → 3 → 4','1 → 2 → 4'],weights:[1,8,4,4]}
+  };
+  let shape='triangle',step=0,weights=configs.triangle.weights.slice();
+  const ns='http://www.w3.org/2000/svg';
+  function calc(){
+    const cfg=configs[shape];
+    const costs=cfg.routes.map(route=>{
+      const total=route.reduce((s,i)=>s+weights[i],0);
+      const coupon=route.reduce((best,i)=>weights[i]>weights[best]?i:best,route[0]);
+      return {total,coupon,discount:total-weights[coupon]+Math.floor(weights[coupon]/2)};
+    });
+    const greedy=costs[0].total<costs[1].total?0:costs[0].total>costs[1].total?1:costs[0].discount<=costs[1].discount?0:1;
+    return {costs,greedy,other:1-greedy,optimal:Math.min(...costs.map(c=>c.discount))};
+  }
+  function render(){
+    const cfg=configs[shape],r=calc();
+    const chosen=step===0?-1:step===3?r.other:r.greedy;
+    const coupon=step>=2?r.costs[chosen].coupon:-1;
+    const active=chosen<0?[]:cfg.routes[chosen];
+    const svg=$('graph');
+    svg.replaceChildren();
+    svg.setAttribute('aria-label',shape==='triangle'?'三角形の道路':'二股の道路');
+    function make(tag,attrs,label){
+      const el=document.createElementNS(ns,tag);
+      Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
+      if(label!==undefined)el.textContent=label;
+      svg.appendChild(el);
+    }
+    cfg.edges.forEach(([u,v],i)=>{
+      const [x1,y1]=cfg.nodes[u],[x2,y2]=cfg.nodes[v];
+      const color=i===coupon?'#b45309':active.includes(i)?(step===3?'#15803d':'#2563eb'):'#94a3b8';
+      make('line',{x1,y1,x2,y2,stroke:color,'stroke-width':active.includes(i)?4:2.5,'stroke-linecap':'round'});
+    });
+    cfg.edges.forEach(([u,v,x,y],i)=>{
+      const color=i===coupon?'#b45309':active.includes(i)?(step===3?'#15803d':'#2563eb'):'#64748b';
+      make('rect',{x:x-29,y:y-14,width:58,height:28,rx:6,fill:color});
+      make('text',{x,y:y+5,'text-anchor':'middle',fill:'white','font-size':i===coupon?13:16,'font-weight':'bold'},i===coupon?weights[i]+'→'+Math.floor(weights[i]/2):weights[i]);
+    });
+    cfg.nodes.forEach(([x,y],i)=>{
+      make('circle',{cx:x,cy:y,r:17,fill:'#475569'});
+      make('text',{x,y:y+5,'text-anchor':'middle',fill:'white','font-size':16,'font-weight':'bold'},i+1);
+    });
+    make('text',{x:30,y:shape==='triangle'?187:139,'text-anchor':'middle',fill:'currentColor','font-size':11},'始点');
+    make('text',{x:310,y:shape==='triangle'?187:139,'text-anchor':'middle',fill:'currentColor','font-size':11},'終点');
+    $('step').textContent='STEP '+(step+1)+' / 4：'+['元のグラフ','定価最短路を選択','定価最短路で半額券を使う','別ルートで半額券を使う'][step];
+    $('back').disabled=step===0;
+    $('next').disabled=step===3;
+    root.querySelectorAll('[data-shape]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.shape===shape)));
+    $('costs').innerHTML=cfg.routes.map((route,i)=>{
+      const c=r.costs[i],show=step===3||(step===2&&i===r.greedy);
+      const expr=route.map(j=>show&&j===c.coupon?'⌊'+weights[j]+'/2⌋':weights[j]).join(' + ');
+      return '<div class="coupon-cost"><span style="font-size:.85em">'+cfg.names[i]+(i===r.greedy?'（定価最短）':'')+'</span><strong style="color:'+(i===r.greedy?'#2563eb':step===3?'#15803d':'#334155')+'">'+(show?c.discount:c.total)+' 円</strong><span style="font-size:.85em">'+expr+'</span></div>';
+    }).join('')+(step===3?'<div class="coupon-result"><span>仮説の答え：<b>'+r.costs[r.greedy].discount+' 円</b></span><span>正解：<b>'+r.optimal+' 円</b></span></div>':'');
+    const messages=['どちらのルートが安くなるか考えてみよう。','定価で比較し、安いルートを選ぶ。同額なら割引後の安い方を選ぶ。','仮説に従い、選んだルートの最も高い辺を半額にする。',r.costs[r.greedy].discount>r.optimal?'反例成立！ 定価では高かったルートが、割引後には '+(r.costs[r.greedy].discount-r.optimal)+' 円安くなる。':'この重みでは仮説は崩れない。'];
+    $('message').textContent=messages[step];
+  }
+  function controls(){
+    const cfg=configs[shape];
+    $('weights').replaceChildren();
+    cfg.edges.forEach(([u,v],i)=>{
+      const row=document.createElement('label');
+      row.className='coupon-weight';
+      const name=document.createElement('span');name.textContent='辺 '+(u+1)+'–'+(v+1);
+      const slider=document.createElement('input');slider.type='range';slider.min='1';slider.max='15';slider.step='1';slider.value=weights[i];
+      const output=document.createElement('output');output.textContent=weights[i];
+      slider.addEventListener('input',()=>{weights[i]=Number(slider.value);output.textContent=slider.value;render();});
+      row.append(name,slider,output);$('weights').appendChild(row);
+    });
+  }
+  function reset(){step=0;weights=configs[shape].weights.slice();controls();render();}
+  root.querySelectorAll('[data-shape]').forEach(b=>b.addEventListener('click',()=>{shape=b.dataset.shape;reset();}));
+  $('back').addEventListener('click',()=>{step=Math.max(0,step-1);render();});
+  $('next').addEventListener('click',()=>{step=Math.min(3,step+1);render();});
+  $('reset').addEventListener('click',reset);
+  reset();
+})();
+</script>
+
+### 反例の作り方
+
+まず二股を考える。定価が安い方の辺の重みを 4, 4、高い方を 1, 8 とする。定価は 8 < 9 だが、割引後は 6 > 5 となる。
+
+さらに頂点数を減らすと、三角形でも反例が作れる。2辺のルートの重みを 2, 2、直通の重みを 5 にする。
+
+| ルート | 定価 | 半額券使用後 |
+|---|---:|---:|
+| 1 → 2 → 3 | 4 | 3 |
+| 1 → 3 | 5 | 2 |
+
+~~~text
+3 3
+1 2 2
+2 3 2
+1 3 5
+~~~
+
+仮説の出力：3
+
+正解：2
+
+2頂点の連結単純グラフでは道路が1本しかなく、ルートを選ぶ余地がない。したがって反例に必要な最小の町数は3である。
+
+### 学び
+
+定価の総和が小さいことと、割引後の総和が小さいことは別の条件である。
+
+ルートの定価を S、最大辺の重みを W とすると、割引後の支払額は S − ceil(W/2) となる。S だけを最小化してから W を考えるのではなく、両者を含む目的関数を比較する必要がある。
+
 ## 反例を作るための方針
 
 | 仮説の種類 | 検証方法 |
@@ -200,5 +361,6 @@ L, P を固定し、最後のモンスターを除いて出現順序だけを変
 | 複数の変数が絡む評価基準 | 要素数を減らし、一方の変数を固定する |
 | 操作の順序 | 先の操作が後の操作を妨げるケースを考える |
 | 情報を捨てる操作（ソート・優先度付きキューなど） | 捨てた情報だけを変化させ、正解が変化しないか検証する |
+| 最適化を段階に分ける仮説 | 先に最適化する値が少し悪くても、最終的な目的関数が改善する例を考える |
 
 「この方法でもよいのでは？」と思ったら、その方法が成立しないケースを自分から探す。
