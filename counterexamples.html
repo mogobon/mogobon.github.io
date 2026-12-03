@@ -604,6 +604,96 @@ $$
 <h3>学び</h3>
 <p>定価の総和が小さいことと、割引後の総和が小さいことは別の条件である。</p>
 <p>ルートの定価を S、最大辺の重みを W とすると、割引後の支払額は S − ceil(W/2) となる。S だけを最小化してから W を考えるのではなく、両者を含む目的関数を比較する必要がある。</p>
+<p><a id="coin-grid"></a></p>
+<h2>5. 縦横1本ずつのコイン回収（2026/12/04）</h2>
+<p>行と列を1本ずつ選び、その上のコインを回収する。交点は1回だけ数える。<strong>合計が最大の行と、合計が最大の列を選べば、最も多く回収できるだろうか。</strong></p>
+<table>
+<thead>
+<tr>
+<th>盤面</th>
+<th style="text-align:right">左列</th>
+<th style="text-align:right">右列</th>
+<th style="text-align:right">行合計</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上段</td>
+<td style="text-align:right"><strong>3</strong></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right"><strong>4</strong></td>
+</tr>
+<tr>
+<td>下段</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>列合計</td>
+<td style="text-align:right"><strong>4</strong></td>
+<td style="text-align:right">3</td>
+<td style="text-align:right"></td>
+</tr>
+</tbody>
+</table>
+<p>仮説が選ぶのは上段と左列。上段の4枚を取ったところで手を止めて、列の選択だけを比べる。</p>
+<table>
+<thead>
+<tr>
+<th>次に選ぶ列</th>
+<th>新しく取れるマス</th>
+<th style="text-align:right">合計</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左列</td>
+<td>左下の1枚</td>
+<td style="text-align:right">4＋1＝5枚</td>
+</tr>
+<tr>
+<td>右列</td>
+<td>右下の2枚</td>
+<td style="text-align:right">4＋2＝6枚</td>
+</tr>
+</tbody>
+</table>
+<p>左列の合計を押し上げていた左上の3枚は、上段ですでに回収している。右列を選ぶと、取り残すのは盤面で最も少ない1枚だけ。したがって6枚が最大となる。</p>
+<h3>この盤面をどう作るか</h3>
+<p>1行か1列しかなければ全回収できる。そこで最小候補の2×2を使い、まず下段を <strong>1、2</strong> に固定する。これだけで「上段を取った後は、右列が1枚有利」が決まる。</p>
+<p>次に上段を <strong>x、1</strong> と置く。上段と左列の合計はどちらも x＋1、下段と右列はどちらも3。左上だけを増やすと何が起きるか。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">左上 x</th>
+<th>仮説の選択</th>
+<th style="text-align:right">仮説の回収枚数</th>
+<th style="text-align:right">最大</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>下段＋右列</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>全部同率。上段＋右列を選べる</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>上段＋左列に決まる</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>先に「右列を選ぶと得する理由」を下段に作り、それを固定したまま、仮説が左列を選ぶまで左上を増やす。</strong> 左上が3枚になれば同率の選び方にも依存しない反例ができる。</p>
 <h2>反例を作るための方針</h2>
 <table>
 <thead>
