@@ -694,6 +694,78 @@ $$
 </tbody>
 </table>
 <p><strong>先に「右列を選ぶと得する理由」を下段に作り、それを固定したまま、仮説が左列を選ぶまで左上を増やす。</strong> 左上が3枚になれば同率の選び方にも依存しない反例ができる。</p>
+<p><a id="ribbon-gcd"></a></p>
+<h2>6. リボンを1本外して等分する（2026/12/06）</h2>
+<p>リボンを1本外し、残りをすべて同じ整数の長さに余りなく切る。1片をできるだけ長くしたい。「1片の長さは最短のリボン以下だから、最短の1本を外せばよい」という仮説を試す。</p>
+<h3>最小反例は3本</h3>
+<p>2本なら、短い方を外して長い方を丸ごと残せる。そこで3本を <code>[2, 3, x]</code> と置き、最短の2を固定したまま、最後の長さだけを1増やす。</p>
+<table>
+<thead>
+<tr>
+<th>リボン</th>
+<th style="text-align:right">2を外す（仮説）</th>
+<th style="text-align:right">3を外す</th>
+<th style="text-align:right">最適値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2, 3, 3</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>2, 3, 4</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table>
+<p>反例は <strong>2, 3, 4</strong>。2を外すと残る3と4の最大公約数は1。3を外せば2と4が残り、どちらも長さ2に切れる。最短の長さは上限を与えるが、その長さで全部を割り切れるかは別に確かめる必要がある。</p>
+<h3>「1個除く」と聞いたら、残る添字を書く</h3>
+<p>除く位置を0始まりの <code>i</code> に固定する。残るのは <strong>左の <code>A[:i]</code> と右の <code>A[i+1:]</code></strong>。例えば <code>[2, 3, 4]</code> の真ん中を外すと、左は <code>[2]</code>、右は <code>[4]</code> になる。</p>
+<p>では、外す位置を1つ右へずらすとどうなるか。左の区間は末尾に1個増える。右の区間も、右端から逆順に作れば先頭に1個ずつ足していける。ここで左右の累積を使う理由が出てくる。</p>
+<table>
+<thead>
+<tr>
+<th>残りについて知りたいもの</th>
+<th>左右の結果を合わせる式</th>
+<th>空区間の値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最大公約数</td>
+<td><code>gcd(left[i], right[i+1])</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>最小値</td>
+<td><code>min(left[i], right[i+1])</code></td>
+<td><code>float(&quot;inf&quot;)</code></td>
+</tr>
+</tbody>
+</table>
+<p>GCDもminも結合則が成り立つので、左右を別々に集計してから合わせられる。下の関数は、各位置を外した結果を順番に返す。</p>
+<pre class="language-python"><code class="language-python"><span class="token keyword">from</span> math <span class="token keyword">import</span> gcd<span class="token punctuation">,</span> inf
+
+<span class="token keyword">def</span> <span class="token function">excluding_each</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span> op<span class="token punctuation">,</span> identity<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    n <span class="token operator">=</span> <span class="token builtin">len</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span>
+    left <span class="token operator">=</span> <span class="token punctuation">[</span>identity<span class="token punctuation">]</span> <span class="token operator">*</span> <span class="token punctuation">(</span>n <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span>
+    right <span class="token operator">=</span> <span class="token punctuation">[</span>identity<span class="token punctuation">]</span> <span class="token operator">*</span> <span class="token punctuation">(</span>n <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span>
+    <span class="token keyword">for</span> i <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        left<span class="token punctuation">[</span>i <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">=</span> op<span class="token punctuation">(</span>left<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span> a<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">)</span>
+    <span class="token keyword">for</span> i <span class="token keyword">in</span> <span class="token builtin">reversed</span><span class="token punctuation">(</span><span class="token builtin">range</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        right<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token operator">=</span> op<span class="token punctuation">(</span>a<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span> right<span class="token punctuation">[</span>i <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> <span class="token punctuation">[</span>op<span class="token punctuation">(</span>left<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span> right<span class="token punctuation">[</span>i <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span><span class="token punctuation">]</span>
+
+a <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>excluding_each<span class="token punctuation">(</span>a<span class="token punctuation">,</span> gcd<span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span>    <span class="token comment"># [1, 2, 1]</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>excluding_each<span class="token punctuation">(</span>a<span class="token punctuation">,</span> <span class="token builtin">min</span><span class="token punctuation">,</span> inf<span class="token punctuation">)</span><span class="token punctuation">)</span>  <span class="token comment"># [3, 2, 2]</span>
+</code></pre>
+<p>リボンの答えは <code>max(excluding_each(a, gcd, 0))</code>。どの位置を外すかをすべて試し、左右の累積を再利用するので、演算の呼び出しは全体で O(N) 回、追加領域は O(N)。</p>
 <h2>反例を作るための方針</h2>
 <table>
 <thead>
