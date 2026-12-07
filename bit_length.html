@@ -1,0 +1,393 @@
+
+  <!DOCTYPE html>
+  <html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>N.bitlength()</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prism-themes@1.9.0/themes/prism-vsc-dark-plus.css">
+    <!--<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">-->
+    <style>
+        body {
+        background: #f7f8fa;
+        color: #222;
+        font-family: 'Inter', 'Noto Sans JP', Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        }
+        .note {
+        max-width: 800px;
+        margin: 2em auto;
+        background: #fff;
+        padding: 2em 2.5em;
+        border-radius: 12px;
+        box-shadow: 0 4px 24px #0001;
+        }
+        h1, h2, h3 {
+        color: #2b6cb0;
+        margin-top: 1.5em;
+        }
+        a { color: #3182ce; text-decoration: underline; transition: color 0.2s; }
+        a:hover { color: #2c5282; }
+
+        /* コード用 */
+        pre[class*="language-"] {
+        border-radius: 6px;
+        margin: 1.5em 0;
+        }
+        pre {
+          position: relative;
+          max-height: 38em; /* 1行1.28em×30行=38em程度で調整 */
+          overflow-y: auto;
+          padding-top: 2.2em; /* ボタン分の余白 */
+        }
+        code[class*="language-"], pre[class*="language-"] {
+        font-family: 'Cascadia Mono', 'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace;
+        font-size: 94%;
+        }
+        <!--pre.line-numbers > code {
+            padding-top: 0.1em; /* お好みで調整 */
+            position: relative;
+        }-->
+        code:not([class*="language-"]) {
+          background: #f5f2f0;
+          color: #c7254e;
+          padding: 0.2em 0.4em;
+          border-radius: 4px;
+          font-size: 0.95em;
+          font-family: 'Cascadia Mono', 'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace;
+        }
+
+        /* 行番号 */
+        /*
+        .line-numbers .line-numbers-rows { border-right: 1px solid #ddd; }
+        .line-numbers .line-numbers-rows > span {
+          padding-top: 0.2em;
+          padding-bottom: 0.1065em;
+        }*/
+
+        /*.line-numbers-rows > span:before { color: #999; }*/
+        
+        /* KaTeX 改善版 */
+        /*.katex {
+        font-size: 1.1em;
+        }*/
+        
+        /* ディスプレイ数式の修正 */
+        .katex-display {
+        display: block !important;
+        margin: 1.5em 0 !important;
+        text-align: center !important;
+        overflow-x: auto;
+        overflow-y: hidden;
+        }
+        
+        /* 段落内のディスプレイ数式も確実にブロック表示 */
+        p .katex-display {
+        display: block !important;
+        margin: 1.5em 0 !important;
+        }
+        
+        /* インライン数式 */
+        .katex:not(.katex-display) {
+        display: inline-block;
+        margin-left: 0.1em;
+        margin-right: 0.1em;
+        }
+
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 2em 0; }
+        ul { padding-left: 1.2em; }
+
+  /* コードブロックが50行以上の場合スクロール（preに直接適用） */
+
+        aside {
+          display: block;
+          background: #f0f8ff;
+          padding: 1em 1.2em;
+          margin: 1.5em 0;
+          border-radius: 12px;
+          color: #222;
+        }
+
+        #backToNotesBtn {
+          position: fixed;
+          top: 1.2em;
+          left: 1.2em;
+          z-index: 1000;
+          padding: 0.6em 1.2em;
+          border-radius: 32px;
+          background: #7ed957; /* 黄緑色 */
+          color: #fff;
+          font-size: 1em;
+          font-weight: 500;
+          border: none;
+          box-shadow: 0 2px 8px #2193b022;
+          cursor: pointer;
+          opacity: 0.92;
+          transition: opacity 0.2s, background 0.2s;
+          text-decoration: none;
+          display: inline-block;
+        }
+        #backToNotesBtn:hover {
+          opacity: 1;
+          background: #5bbf2b; /* 濃い黄緑色 */
+        }
+
+        #scrollTopBtn {
+          /* インラインで青色指定されていても、CSSで色とホバーを上書き */
+          background: #3182ce !important; /* 青色 */
+          color: #fff;
+          text-decoration: none;
+          box-shadow: 0 2px 8px #0002;
+          font-size: 1.1em;
+          cursor: pointer;
+          opacity: 0.8;
+          transition: opacity 0.2s, background 0.2s;
+          display: inline-block;
+          position: fixed;
+          right: 2.2em;
+          bottom: 2.2em;
+          z-index: 999;
+          padding: 0.7em 1.2em;
+          border-radius: 50px;
+        }
+        #scrollTopBtn:hover {
+          opacity: 1;
+          background: #205493 !important; /* 濃い青色 */
+        }
+
+        @media (max-width: 600px) {
+          .katex, .katex-display {
+            font-size: 1.15em !important;
+          }
+        }
+    </style>
+  </head>
+  <body>
+    <!-- <div id="scrollTopBtn">
+  ↑ トップへ戻る
+</div> -->
+<script>
+  document.getElementById('scrollTopBtn').onclick = function() {
+    window.scrollTo({top:0,behavior:'smooth'});
+    return false;
+  };
+</script>
+  
+  <div class="note">
+    <h1>N.bitlength()</h1>
+<p>Python の正整数 <code>N</code> に対して、<code>N.bit_length()</code> は2進数で表現するために必要な桁数を返す。以下では $N\geq1$ とし、次の関係を証明する。</p>
+<div class="math-block">
+<p><div>$$
+\boxed{\lfloor\log_2 N\rfloor=N.\mathrm{bit\_length}()-1}
+$$</div></p>
+</div>
+<h2>1. それぞれの定義から不等式を導く</h2>
+<p>$b=N.\mathrm{bit_length}()$ とおく。</p>
+<p>$b$ 桁の2進数の最小値は、最上位ビットだけが $1$ である $2^{b-1}$。最大値はすべてのビットが $1$ である $2^b-1$ なので、</p>
+<div class="math-block">
+<p><div>$$
+\begin{aligned}
+2^{b-1}&\leq N\leq 2^b-1\\
+2^{b-1}&\leq N\lt 2^b
+\end{aligned}
+$$</div></p>
+</div>
+<p>一方、床関数 $\lfloor t\rfloor$ は $t$ 以下の最大の整数なので、</p>
+<div class="math-block">
+<p><div>$$
+\lfloor t\rfloor\leq t\lt\lfloor t\rfloor+1
+$$</div></p>
+</div>
+<p>$t=\log_2 N$ とおき、指数関数の単調増加性を用いると、</p>
+<div class="math-block">
+<p><div>$$
+\begin{aligned}
+\lfloor\log_2 N\rfloor
+&\leq\log_2 N\lt\lfloor\log_2 N\rfloor+1\\
+2^{\lfloor\log_2 N\rfloor}
+&\leq N\lt 2^{\lfloor\log_2 N\rfloor+1}
+\end{aligned}
+$$</div></p>
+</div>
+<h2>2. 2つの不等式の両端は一致するか？</h2>
+<p>$x=\lfloor\log_2 N\rfloor,\ y=b-1$ とおくと、$x,y\in\mathbb Z$ であり、</p>
+<div class="math-block">
+<p><div>$$
+\begin{cases}
+2^x\leq N\lt 2^{x+1}\\
+2^y\leq N\lt 2^{y+1}
+\end{cases}
+$$</div></p>
+</div>
+<p>この2つの不等式の形が同じであることだけでは、$x=y$ と結論づけることはできない。そこで背理法を用いる。</p>
+<p>$x\ne y$ と仮定する。一般性を失わず $x\lt y$ とする。$x,y$ は整数なので、</p>
+<div class="math-block">
+<p><div>$$
+\begin{aligned}
+x+1&\leq y\\
+2^{x+1}&\leq 2^y
+\end{aligned}
+$$</div></p>
+</div>
+<p>これを先ほどの不等式に代入すると、</p>
+<div class="math-block">
+<p><div>$$
+2^x\leq N\lt 2^{x+1}\leq 2^y\leq N
+$$</div></p>
+</div>
+<p>したがって $N\lt N$ となり矛盾。よって $x=y$ であり、</p>
+<div class="math-block">
+<p><div>$$
+\boxed{\lfloor\log_2 N\rfloor=b-1=N.\mathrm{bit\_length}()-1}
+$$</div></p>
+</div>
+<p>整数性によって $x\lt y$ から $x+1\leq y$ を導けることが重要だった。また、右端の不等号は厳密な不等号である必要がある。</p>
+<h2>3. 10進数の桁数と2進数の桁数</h2>
+<p>高校数学で扱う常用対数による桁数の計算は、2進数にもそのまま適用できる。正の整数 $n$ の桁数を $k$ とする。</p>
+<div style="overflow-x:auto; margin:1rem 0;">
+<table style="border-collapse:collapse; width:100%; min-width:620px; font-variant-numeric:tabular-nums;">
+<thead style="border-top:2px solid #999; border-bottom:1px solid #999;">
+<tr><th scope="col" style="padding:10px 14px; text-align:left; width:24%;">項目</th><th scope="col" style="padding:10px 14px; text-align:center; width:38%;">10進数</th><th scope="col" style="padding:10px 14px; text-align:center; width:38%;">2進数</th></tr>
+</thead>
+<tbody style="border-bottom:2px solid #999;">
+<tr><th scope="row" style="text-align:left; font-weight:normal; padding:10px 14px; white-space:nowrap;">底</th><td style="text-align:center; padding:10px 14px;">10</td><td style="text-align:center; padding:10px 14px;">2</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="text-align:left; font-weight:normal; padding:10px 14px; white-space:nowrap;">桁数の条件</th><td style="text-align:center; padding:10px 14px; white-space:nowrap;">$10^{k-1}\leq n&lt;10^k$</td><td style="text-align:center; padding:10px 14px; white-space:nowrap;">$2^{k-1}\leq n&lt;2^k$</td></tr>
+<tr><th scope="row" style="text-align:left; font-weight:normal; padding:10px 14px; white-space:nowrap;">対数を取る</th><td style="text-align:center; padding:10px 14px; white-space:nowrap;">$k-1\leq\log_{10}n&lt;k$</td><td style="text-align:center; padding:10px 14px; white-space:nowrap;">$k-1\leq\log_2n&lt;k$</td></tr>
+<tr style="background:rgba(128,128,128,.07);"><th scope="row" style="text-align:left; font-weight:normal; padding:10px 14px;">桁数</th><td style="text-align:center; padding:10px 14px;">$\lfloor\log_{10}n\rfloor+1$</td><td style="text-align:center; padding:10px 14px;">$\lfloor\log_2n\rfloor+1$</td></tr>
+<tr><th scope="row" style="text-align:left; font-weight:normal; padding:10px 14px;">Python</th><td style="text-align:center; padding:10px 14px;"><code>len(str(n))</code></td><td style="text-align:center; padding:10px 14px;"><code>n.bit_length()</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>表の2進数の列より、<code>n.bit_length()</code> は2進数の桁数、すなわち $\lfloor\log_2n\rfloor+1$ を返す。Sparse Tableでは、構築時には指数0から最大の指数までの列数が必要なので <code>n.bit_length()</code> を使う。一方、クエリ時には区間長 <code>d</code> 以下の最大の2冪の指数が必要なので <code>d.bit_length() - 1</code> を使う。</p>
+<h2>4. Sparse Tableでの具体例</h2>
+<p><a href="SparseTable.html">Sparse Tableの実装</a> では、構築時とクエリ時で <code>bit_length()</code> の使い方が異なる。</p>
+<h3>構築時：必要な列数</h3>
+<p>配列長を $N=13$ とすると、管理する区間長は次の通り。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">指数 $k$</th>
+<th style="text-align:right">区間長 $2^k$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">$0$</td>
+<td style="text-align:right">$1$</td>
+</tr>
+<tr>
+<td style="text-align:right">$1$</td>
+<td style="text-align:right">$2$</td>
+</tr>
+<tr>
+<td style="text-align:right">$2$</td>
+<td style="text-align:right">$4$</td>
+</tr>
+<tr>
+<td style="text-align:right">$3$</td>
+<td style="text-align:right">$8$</td>
+</tr>
+</tbody>
+</table>
+<p>最大の指数は $\lfloor\log_2 13\rfloor=3$ だが、必要な列数は $4$ である。</p>
+<pre class="language-python"><code class="language-python">K <span class="token operator">=</span> N<span class="token punctuation">.</span>bit_length<span class="token punctuation">(</span><span class="token punctuation">)</span>
+st <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">[</span>INF<span class="token punctuation">]</span> <span class="token operator">*</span> K <span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token punctuation">)</span><span class="token punctuation">]</span>
+</code></pre>
+<div class="math-block">
+<p><div>$$
+K=\lfloor\log_2 N\rfloor+1
+$$</div></p>
+</div>
+<p>ここで $K$ は最大添字ではなく列数である。<code>range(K)</code> は $0$ から $K-1$ までを走査する。</p>
+<h3>クエリ時：区間長以下の最大の2冪の指数</h3>
+<p>半開区間 $[l,r)$ の長さを $d=r-l\geq1$ とする。求めたいのは、</p>
+<div class="math-block">
+<p><div>$$
+k=\max\{j\in\mathbb Z_{\geq0}\mid 2^j\leq d\}
+=\lfloor\log_2 d\rfloor
+$$</div></p>
+</div>
+<p>例えば $[0,13)$ なら $k=3$ であり、長さ $8$ の2区間 $[0,8)$ と $[5,13)$ を使用する。</p>
+<pre class="language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">prod</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> l<span class="token punctuation">,</span> r<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    k <span class="token operator">=</span> <span class="token punctuation">(</span>r <span class="token operator">-</span> l<span class="token punctuation">)</span><span class="token punctuation">.</span>bit_length<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-</span> <span class="token number">1</span>
+    w <span class="token operator">=</span> <span class="token number">1</span> <span class="token operator">&lt;&lt;</span> k
+    <span class="token keyword">return</span> <span class="token builtin">min</span><span class="token punctuation">(</span>self<span class="token punctuation">.</span>st<span class="token punctuation">[</span>l<span class="token punctuation">]</span><span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">,</span> self<span class="token punctuation">.</span>st<span class="token punctuation">[</span>r <span class="token operator">-</span> w<span class="token punctuation">]</span><span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">)</span>
+</code></pre>
+<p>構築時に必要なのは列数、クエリ時に必要なのは最大の指数。したがって前者では <code>-1</code> が不要であり、後者では必要となる。</p>
+<p>なお、Python での正しいメソッド名は <code>bit_length()</code> である。$N=0$ の場合は <code>(0).bit_length()</code> が $0$ を返すが、$\log_2 0$ は定義されないため、上の等式は正整数に限る。</p>
+
+    <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
+  </div>
+
+    <!-- Prism.js & 言語 & line-numbers -->
+    <style>
+      pre {
+        position: relative;
+      }
+      .copy-btn {
+        position: absolute;
+        top: 0.18em;
+        right: 0.18em;
+        background: #222;
+        color: #fff;
+        border: 1.5px solid #888;
+        border-radius: 5px;
+        padding: 0.13em 0.6em;
+        font-size: 0.92em;
+        cursor: pointer;
+        opacity: 0.85;
+        z-index: 10;
+        transition: opacity 0.2s, background 0.2s, border 0.2s;
+        box-shadow: 0 2px 6px #0002;
+      }
+      .copy-btn:hover {
+        opacity: 1;
+        background: #000;
+        border-color: #222;
+        box-shadow: 0 2px 8px #0004;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-python.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-c.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-cpp.min.js"></script>
+    <!--<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.js"></script>-->
+    <script>
+      Prism.highlightAll();
+      // コードブロックにコピーボタン追加
+      document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('pre > code').forEach(function(codeBlock) {
+          var pre = codeBlock.parentElement;
+          if (pre.querySelector('.copy-btn')) return;
+          var btn = document.createElement('button');
+          btn.className = 'copy-btn';
+          btn.textContent = 'copy';
+          btn.onclick = function() {
+            navigator.clipboard.writeText(codeBlock.textContent);
+            btn.textContent = 'copied!';
+            setTimeout(function(){ btn.textContent = 'copy'; }, 1200);
+          };
+          pre.appendChild(btn);
+        });
+      });
+    </script>
+    <!-- KaTeX本体とauto-render拡張 -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" integrity="sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false},
+            ],
+            throwOnError: false
+        });
+        });
+    </script>
+  </body>
+  </html>
+    
