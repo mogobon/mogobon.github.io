@@ -1,6 +1,6 @@
 tags: [データ構造]
 ---
-# 単調スタック — 永久追放できる要素を考える
+# 単調スタック
 
 単調スタックは、単にスタックの中身を単調に保つテクニックではなく、**将来の探索において不要になる候補を削除するアルゴリズム**である。
 
@@ -39,22 +39,22 @@ $$
 
 しかも5は3より右側にいる。したがって、5が確定した時点で、その右側のどの要素についても3が答えになることはない。
 
-**3は永久追放できる。**
+**3は以降の探索候補として管理する必要がない。**
 
-## 3. 永久追放する要素を選ぶ
+## 3. 管理する必要がない要素を選ぶ
 
 今度は8, 6, 4, 2を順に読み込んだ後、5が出現したとする。
 
 <div id="ms-lab2" class="ms-lab">
 <svg id="ms-chart2" viewBox="0 0 330 195" role="img" aria-label="8, 6, 4, 2, 5 の棒グラフ"></svg>
-<p><strong>5が確定した後、5より右側の要素について考える。永久追放できる要素をすべて選択せよ。</strong></p>
-<div class="ms-choices" role="group" aria-label="永久追放する要素">
+<p><strong>5が確定した後、5より右側の要素について考える。今後、管理する必要がない要素をすべて選択せよ。</strong></p>
+<div class="ms-choices" role="group" aria-label="管理する必要がない要素">
 <button type="button" data-value="8" aria-pressed="false">8</button><button type="button" data-value="6" aria-pressed="false">6</button><button type="button" data-value="4" aria-pressed="false">4</button><button type="button" data-value="2" aria-pressed="false">2</button>
 </div>
-<small>追放後に5を末尾に追加したときの管理候補</small>
+<small>不要な要素を削除し、5を末尾に追加したときの管理候補</small>
 <div id="ms-preview" class="ms-choices" aria-live="polite"></div>
 <div class="ms-actions"><button type="button" id="ms-check">回答する</button><button type="button" id="ms-reset">リセット</button></div>
-<div id="ms-feedback" class="ms-result" aria-live="polite">数字を押すと追放する要素を選択できる。</div>
+<div id="ms-feedback" class="ms-result" aria-live="polite">数字を押すと管理から除外する要素を選択できる。</div>
 </div>
 
 ## 4. 1が来たら4や2も候補になるのでは？
@@ -79,13 +79,13 @@ $$
 
 **候補になることと、答えになることは異なる。**
 
-4や2が候補になる場合には必ず5も候補になり、しかも5の方が右側にいる。よって4と2は永久追放できる。
+4や2が候補になる場合には必ず5も候補になり、しかも5の方が右側にいる。よって4と2は以降の探索候補として管理する必要がない。
 
 一方、6は $x=5$ のとき、8は $x=6$ のときに答えになる。したがって残す必要がある。
 
 ここで考えているのは、5自身の答えではなく、**5が確定した後の探索**である。5自身の答えは6である。
 
-## 5. 永久追放できる条件
+## 5. 管理する必要がない要素の条件
 
 添字 $j,k$ が次の条件を満たすとする。
 
@@ -201,10 +201,10 @@ $$
     }else if(selected.has(8)||selected.has(6)){
       feedback('8や6を消すと、次に6や5が来たときに正しい答えを失う。もう一度考えよう。','wrong');
     }else{
-      feedback('まだ追放できる要素がある。次に1が来ても、4や2より右に5がいることを考えよう。','wrong');
+      feedback('まだ管理から除外できる要素がある。次に1が来ても、4や2より右に5がいることを考えよう。','wrong');
     }
   });
-  $('ms-reset').addEventListener('click',()=>{selected.clear();render2();feedback('数字を押すと追放する要素を選択できる。');});
+  $('ms-reset').addEventListener('click',()=>{selected.clear();render2();feedback('数字を押すと管理から除外する要素を選択できる。');});
   function update3(){
     const x=Number($('ms-y').value),a=[8,6,4,2,5],i=nearest(a,x);
     $('ms-yval').textContent=x;
