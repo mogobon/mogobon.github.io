@@ -58,14 +58,14 @@ $$
 
 <div class="math-block">
 
-$
+$$
 \boxed{
 \begin{aligned}
 2^{b-1}&\leq N\lt 2^b\\
 2^{\lfloor\log_2 N\rfloor}&\leq N\lt 2^{\lfloor\log_2 N\rfloor+1}
 \end{aligned}
 }
-$
+$$
 
 </div>
 
