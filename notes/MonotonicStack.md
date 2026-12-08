@@ -18,18 +18,18 @@ $$
 
 大きさの最大値ではなく、**条件を満たす添字の最大値**を求める問題である。
 
-## 2. 3と5を読んだ後、3を管理する必要はあるか？
+## 2. $3$ と $5$ を読んだ後、$3$ を管理する必要はあるか？
 
-左から順に3, 5を読み込んだ。次に来る要素を $x$ とする。
+左から順に $3,5$ を読み込んだ。次に来る要素を $x$ とする。
 
 <div id="ms-lab1" class="ms-lab">
 <svg id="ms-chart1" viewBox="0 0 300 180" role="img" aria-label="3, 5, x の棒グラフ"></svg>
-<div class="ms-control"><label for="ms-x">次の要素 x = <output id="ms-xval">2</output></label><input type="range" id="ms-x" min="0" max="8" value="2" step="1"></div>
+<div class="ms-control"><label for="ms-x">次の要素 $x$ = <output id="ms-xval">2</output></label><input type="range" id="ms-x" min="0" max="8" value="2" step="1"></div>
 <div class="ms-result" id="ms-result1" aria-live="polite"></div>
-<small>スライダーを動かして、5ではなく3が答えになる場合を探してみよう。</small>
+<small>スライダーを動かして、$5$ ではなく $3$ が答えになる場合を探してみよう。</small>
 </div>
 
-3が $x$ より大きいならば、5も必ず $x$ より大きい。
+$3$ が $x$ より大きいならば、$5$ も必ず $x$ より大きい。
 
 <div class="math-block">
 $$
@@ -37,87 +37,146 @@ x\lt 3\lt 5
 $$
 </div>
 
-しかも5は3より右側にいる。したがって、5が確定した時点で、その右側のどの要素についても3が答えになることはない。
+しかも $5$ は $3$ より右側にいる。したがって、$5$ が確定した時点で、その右側のどの要素についても $3$ が答えになることはない。
 
-**3は以降の探索候補として管理する必要がない。**
+**$3$ は以降の探索候補として管理する必要がない。**
 
 ## 3. 管理する必要がない要素を選ぶ
 
-今度は8, 6, 4, 2を順に読み込んだ後、5が出現したとする。
+今度は $8,6,4,2$ を順に読み込んだ後、$5$ が出現したとする。
 
 <div id="ms-lab2" class="ms-lab">
 <svg id="ms-chart2" viewBox="0 0 330 195" role="img" aria-label="8, 6, 4, 2, 5 の棒グラフ"></svg>
-<p><strong>5が確定した後、5より右側の要素について考える。今後、管理する必要がない要素をすべて選択せよ。</strong></p>
+<p><strong>$5$ が確定した後、$5$ より右側の要素について考える。今後、管理する必要がない要素をすべて選択せよ。</strong></p>
 <div class="ms-choices" role="group" aria-label="管理する必要がない要素">
 <button type="button" data-value="8" aria-pressed="false">8</button><button type="button" data-value="6" aria-pressed="false">6</button><button type="button" data-value="4" aria-pressed="false">4</button><button type="button" data-value="2" aria-pressed="false">2</button>
 </div>
-<small>不要な要素を削除し、5を末尾に追加したときの管理候補</small>
+<small>不要な要素を削除し、$5$ を末尾に追加したときの管理候補</small>
 <div id="ms-preview" class="ms-choices" aria-live="polite"></div>
 <div class="ms-actions"><button type="button" id="ms-check">回答する</button><button type="button" id="ms-reset">リセット</button></div>
 <div id="ms-feedback" class="ms-result" aria-live="polite">数字を押すと管理から除外する要素を選択できる。</div>
 </div>
 
-## 4. 1が来たら4や2も候補になるのでは？
+## 4. $1$ が来たら $4$ や $2$ も候補になるのでは？
 
-5の次に1が来た場合、確かに4も2も1より大きい。
+$5$ の次に $1$ が来た場合、確かに $4$ も $2$ も $1$ より大きい。
 
 <div id="ms-lab3" class="ms-lab">
 <svg id="ms-chart3" viewBox="0 0 330 195" role="img" aria-label="8, 6, 4, 2, 5, 1 の棒グラフ"></svg>
-<div class="ms-control"><label for="ms-y">次の要素 x = <output id="ms-yval">1</output></label><input type="range" id="ms-y" min="0" max="9" value="1" step="1"></div>
+<div class="ms-control"><label for="ms-y">次の要素 $x$ = <output id="ms-yval">1</output></label><input type="range" id="ms-y" min="0" max="9" value="1" step="1"></div>
 <div id="ms-result3" class="ms-result" aria-live="polite"></div>
 </div>
 
 しかし今回求めたいのは、条件を満たす要素のうち最も右側の要素である。
 
-| 要素 | 1より大きいか | 答えになるか |
+| 要素 | $1$ より大きいか | 答えになるか |
 |---|:---:|:---:|
-| 8 | ○ | × |
-| 6 | ○ | × |
-| 4 | ○ | × |
-| 2 | ○ | × |
-| 5 | ○ | ○ |
+| $8$ | ○ | × |
+| $6$ | ○ | × |
+| $4$ | ○ | × |
+| $2$ | ○ | × |
+| $5$ | ○ | ○ |
 
 **候補になることと、答えになることは異なる。**
 
-4や2が候補になる場合には必ず5も候補になり、しかも5の方が右側にいる。よって4と2は以降の探索候補として管理する必要がない。
+$4$ や $2$ が候補になる場合には必ず $5$ も候補になり、しかも $5$ の方が右側にいる。よって $4$ と $2$ は以降の探索候補として管理する必要がない。
 
-一方、6は $x=5$ のとき、8は $x=6$ のときに答えになる。したがって残す必要がある。
+一方、$6$ は $x=5$ のとき、$8$ は $x=6$ のときに答えになる。したがって残す必要がある。
 
-ここで考えているのは、5自身の答えではなく、**5が確定した後の探索**である。5自身の答えは6である。
+ここで考えているのは、$5$ 自身の答えではなく、**$5$ が確定した後の探索**である。$5$ 自身の答えとなる要素の値は $6$ である。
 
-## 5. 管理する必要がない要素の条件
+## 5. なぜ単調減少性が保たれるのか？
 
-添字 $j,k$ が次の条件を満たすとする。
-
-<div class="math-block">
-$$
-j\lt k,\qquad A_j\leq A_k
-$$
-</div>
-
-任意の $i>k$ について、もし $A_j>A_i$ ならば、
+管理中の要素が狭義単調減少している状態から、新しい要素 $x$ を追加することを考える。
 
 <div class="math-block">
 $$
-A_k\geq A_j>A_i
+a_1>a_2>\cdots>a_k
 $$
 </div>
 
-となる。$k$ も条件を満たし、かつ $j\lt k$ なので、$j$ が答えになることはない。従って、
+既存の要素間の単調性は保証されている。そのため、$x$ を末尾に追加しても単調減少性が保たれるかどうかは、末尾の要素との比較だけで判定できる。
 
 <div class="math-block">
 $$
-j\lt k,\ A_j\leq A_k
-\implies
-\forall i>k,\ f(i)\neq j
+\boxed{a_k>x}
 $$
 </div>
 
-といえる。等しい値の場合も、右側の要素が古い要素を代替できる。
+この判定は $O(1)$ で行える。
 
-**不要な要素を削除できるのは、条件を満たさないからではなく、条件を満たしても絶対に答えにならないからである。**
+条件を満たさなければ、末尾の要素を削除する。残った要素の単調減少性は壊れないので、再び末尾の要素と $x$ を比較すればよい。
 
-今回の例では、管理候補は (8, 6, 4, 2) から (8, 6, 5) へ変化した。次は、この削除・追加を繰り返すとなぜ単調減少性が保たれるのかを考えたい。
+最悪の場合はすべての要素を削除することになる。しかし、$x$ だけからなる数列でも単調減少性は成立する。
+
+例えば、$(8,6,4,2)$ に $5$ を追加する場合を考える。
+
+<div class="math-block">
+$$
+\begin{aligned}
+(8,6,4,2)&\longrightarrow (8,6,4)\\
+&\longrightarrow (8,6)\\
+&\longrightarrow (8,6,5)
+\end{aligned}
+$$
+</div>
+
+<div id="ms-lab4" class="ms-lab">
+<div class="ms-control"><label for="ms-z">新しい要素 $x$ = <output id="ms-zval">5</output></label><input type="range" id="ms-z" min="1" max="10" value="5" step="1"></div>
+<small>更新前（赤色：削除する要素、青色：新しい要素）</small>
+<svg id="ms-chart4" viewBox="0 0 330 195" role="img" aria-label="新要素を追加する前の棒グラフ"></svg>
+<small>更新後</small>
+<div id="ms-after" class="ms-choices" aria-live="polite"></div>
+<div id="ms-result4" class="ms-result" aria-live="polite"></div>
+</div>
+
+初期状態は空であり、単調減少性を満たす。任意の単調減少な状態から上記の方法で更新すれば、更新後も単調減少性を満たす。したがって、すべての要素を順番に処理しても単調減少性は維持される。
+
+ただし、単調性を保つためだけに要素を削除しているわけではない。前章で考えたように、今回の問題では $a_k\leq x$ を満たす要素は、以降の探索候補として管理する必要がない（等しい場合も、より右側の $x$ が代わりになる）。
+
+末尾との比較・末尾の削除・末尾への追加だけで更新できるので、スタックを用いる。
+
+~~~python
+while st and st[-1] <= x:
+    st.pop()
+
+st.append(x)
+~~~
+
+## 6. 計算量
+
+単調性の判定は $O(1)$ だが、ある要素を追加する際に、既存の要素をすべて削除する可能性がある。そのため、$1$ 回の更新は最悪 $O(N)$ となる。
+
+では、長さ $N$ の数列を最初から最後まで処理する場合、全体の計算量は $O(N^2)$ になるのだろうか？
+
+**そもそも追加される要素は $N$ 個しかない。**
+
+追加された要素しか削除できず、一度削除した要素が再び追加されることはない。各添字について追加は $1$ 回、削除は高々 $1$ 回である。
+
+<div class="math-block">
+$$
+\begin{aligned}
+\operatorname{append}\text{ の総回数}&=N\\
+\operatorname{pop}\text{ の総回数}&\leq N-1
+\end{aligned}
+$$
+</div>
+
+（$N\geq 1$ とする。最後に追加した要素はスタックに残る。）
+
+while文の条件判定も、削除 $1$ 回につき $1$ 回と、各更新を終了する判定 $1$ 回で数えられるため、全体で高々 $2N-1$ 回となる。
+
+<div class="math-block">
+$$
+\begin{aligned}
+T(N)&=O(N+\#\operatorname{pop})\\
+&=O(N+(N-1))\\
+&=\boxed{O(N)}
+\end{aligned}
+$$
+</div>
+
+$1$ 回の更新には多くの処理が必要になる場合があるが、全更新を通じた操作回数には上限がある。これが償却計算量の考え方である。
 
 参考問題：[ABC372 D - Buildings](https://atcoder.jp/contests/abc372/tasks/abc372_d)（解法はここでは扱わない）。
 
@@ -212,8 +271,20 @@ $$
     const candidates=a.filter(v=>v>x);
     $('ms-result3').textContent='候補：'+(candidates.join(', ')||'なし')+' ／ 答え：'+(i<0?'存在しない':a[i]);
   }
+  function update4(){
+    const x=Number($('ms-z').value),st=a.slice(),removed=[];
+    while(st.length&&st[st.length-1]<=x)removed.push(st.length-1),st.pop();
+    $('ms-zval').textContent=x;
+    draw('ms-chart4',[...a,x],{removed,labels:['','','','','新要素']});
+    st.push(x);
+    $('ms-after').replaceChildren(...st.map(v=>{
+      const node=document.createElement('span');node.className='ms-chip';node.textContent=v;return node;
+    }));
+    $('ms-result4').textContent=removed.length+' 個削除 ／ 更新後：'+st.join(' > ');
+  }
+  $('ms-z').addEventListener('input',update4);
   $('ms-x').addEventListener('input',update1);
   $('ms-y').addEventListener('input',update3);
-  update1();render2();update3();
+  update1();render2();update3();update4();
 })();
 </script>
