@@ -54,6 +54,21 @@ $$
 
 </div>
 
+以上より、次の2つの不等式を得る。
+
+<div class="math-block">
+
+$
+\boxed{
+\begin{aligned}
+2^{b-1}&\leq N\lt 2^b\\
+2^{\lfloor\log_2 N\rfloor}&\leq N\lt 2^{\lfloor\log_2 N\rfloor+1}
+\end{aligned}
+}
+$
+
+</div>
+
 ## 2. 2つの不等式の両端は一致するか？
 
 $x=\lfloor\log_2 N\rfloor,\ y=b-1$ とおくと、$x,y\in\mathbb Z$ であり、
