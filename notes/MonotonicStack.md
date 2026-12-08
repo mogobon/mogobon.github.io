@@ -178,7 +178,194 @@ $$
 
 $1$ 回の更新には多くの処理が必要になる場合があるが、全更新を通じた操作回数には上限がある。これが償却計算量の考え方である。
 
-参考問題：[ABC372 D - Buildings](https://atcoder.jp/contests/abc372/tasks/abc372_d)（解法はここでは扱わない）。
+## 7. 何を管理するかを定義する
+
+基本問題では、これから現れる要素に対して、最も近い大きな要素の候補となり得る添字をスタックに管理する。
+
+現在の要素 $A_i$ に対し、末尾から $A_j\leq A_i$ を満たす候補を削除すると、残った要素はすべて $A_j>A_i$ を満たす。添字は追加順に増加しているので、末尾の添字が最大である。すでに管理から除外した添字は答えにならないため、残った末尾が答えとなる。
+
+~~~python
+st = []
+ans = [-1] * N
+
+for i in range(N):
+    while st and A[st[-1]] <= A[i]:
+        st.pop()
+
+    if st:
+        ans[i] = st[-1]
+
+    st.append(i)
+~~~
+
+**何を管理するかを定義すると、答えの取得方法も自然に決まる。**
+
+## 8. 応用：ABC372 D - Buildings
+
+[問題文](https://atcoder.jp/contests/abc372/tasks/abc372_d)
+
+### 8.1. まず問題の意味を理解する
+
+ビル $i$ から右側のビル $j$ が見えるとは、ビル $i,j$ の間にビル $j$ より高いビルが存在しないことをいう。
+
+ビルの高さは互いに異なるので、見えるビルの添字の集合を次のように定義できる。
+
+<div class="math-block">
+$
+V_i=\{j\mid i\lt j,\ 
+H_k\lt H_j\quad(\forall k:\ i\lt k\lt j)\}
+$
+</div>
+
+**見る側のビル $i$ の高さは関係ない。** 比較するのは、見る対象の高さと、その間にあるビルの高さである。
+
+求めたいのは各 $i$ に対する $|V_i|$ である。
+
+例えば、高さが $(5,1,3,2,4)$ のビルが並んでいるとする。一番左のビルから右側のビルを見てみよう。
+
+<div id="bd-target-lab" class="ms-lab bd-lab">
+<svg id="bd-target-svg" viewBox="0 0 340 205" role="img" aria-label="見る対象を切り替える棒グラフ"></svg>
+<div id="bd-target-buttons" class="ms-choices" role="group" aria-label="見る対象"></div>
+<div id="bd-target-result" class="ms-result" aria-live="polite"></div>
+<small>ボタンを押して、見る対象を切り替える。青色が現在地、緑色は見える対象、赤色は見えない対象、橙色は遮るビル。</small>
+</div>
+
+### 8.2. 現在地を左へ移動すると何が起きるか？
+
+高さが $(4,1,3,2)$ の場合を考える。
+
+<div id="bd-move-lab" class="ms-lab bd-lab">
+<svg id="bd-move-svg" viewBox="0 0 340 205" role="img" aria-label="現在地を移動させる棒グラフ"></svg>
+<div id="bd-move-result" class="ms-result" aria-live="polite"></div>
+<div class="ms-actions"><button type="button" id="bd-left">← 左へ移動</button><button type="button" id="bd-right">右へ移動 →</button><button type="button" id="bd-move-reset">リセット</button></div>
+<small>右端から左へ移動し、見えるビルがどう変化するかを確認する。</small>
+</div>
+
+| 現在地の高さ | 見えるビルの高さ |
+|---:|---|
+| $2$ | なし |
+| $3$ | $2$ |
+| $1$ | $3$ |
+| $4$ | $1,3$ |
+
+高さ $3$ のビルからは高さ $2$ のビルが見える。しかし、高さ $1$ のビルへ移動すると、高さ $3$ のビルが間に入るため見えなくなる。
+
+さらに左へ移動しても、高さ $3$ のビルはその間に存在し続ける。
+
+**一度見えなくなったビルは、以降どれだけ左へ移動しても見えることはない。したがって管理する必要がない。**
+
+### 8.3. 管理する必要がないビルを選ぶ
+
+現在地の高さが $5$ で、右側に見えるビルの高さが $(2,4,6,8)$ であるとする（以下は高さの大小関係を示す模式例）。
+
+ここから左隣のビルへ移動する。移動先の高さはまだ分からない。
+
+<div id="bd-quiz-lab" class="ms-lab bd-lab">
+<svg id="bd-quiz-svg" viewBox="0 0 340 205" role="img" aria-label="左へ移動すると見えなくなるビルを選ぶ"></svg>
+<p><strong>左へ移動した後、今後管理する必要がなくなるビルをすべて選べ。</strong></p>
+<div id="bd-quiz-buttons" class="ms-choices" role="group" aria-label="管理から除外するビル"></div>
+<div class="ms-actions"><button type="button" id="bd-quiz-check">回答する</button><button type="button" id="bd-quiz-reset">リセット</button></div>
+<div id="bd-quiz-result" class="ms-result" aria-live="polite">数字を押すと選択できる。</div>
+<div id="bd-add-stage" hidden>
+<p><strong>次に、新しく管理対象に追加するビルを選べ。</strong></p>
+<div id="bd-add-buttons" class="ms-choices" role="group" aria-label="新しく追加するビル"></div>
+<div id="bd-add-result" class="ms-result" aria-live="polite"></div>
+</div>
+</div>
+
+高さ $2,4$ のビルは、高さ $5$ のビルに遮られるため管理する必要がなくなる。一方、高さ $6,8$ のビルは遮られない。
+
+また、高さ $5$ のビルは移動先のすぐ右隣に位置するので必ず見える。新しい管理対象に加える必要がある。
+
+位置の左から右の順に並べると、管理対象は次のように変化する。
+
+<div class="math-block">
+$
+(2,4,6,8)\longrightarrow (6,8)
+\longrightarrow (5,6,8)
+$
+</div>
+
+今回も、不要な要素の削除と新要素の追加によって単調性が保たれる。
+
+### 8.4. 何を管理するかを定義すると、答えの取得方法も自然に決まる
+
+右から左へ処理する。ループでビル $i$ を処理する直前に、
+
+**スタックにはビル $i$ から見えるビルの高さだけが、右から左の順に格納されている。**
+
+という状態を維持することを考える。
+
+これは、単に「単調減少の数列を管理する」という定義ではない。問題で数えたい集合 $V_i$ の各要素の高さを管理するという定義である。
+
+すると、答えの取得方法は自然に決まる。
+
+<div class="math-block">
+$
+\boxed{\mathrm{ans}_i=|V_i|=\operatorname{len}(st)}
+$
+</div>
+
+次に、ビル $i-1$ から見えるビルを管理するための更新を考える。
+
+- $H_j\lt H_i$ を満たす既存の候補 $j$ は、間にビル $i$ が入ることで見えなくなる。
+- $H_j>H_i$ を満たす既存の候補は引き続き見える。
+- ビル $i$ 自身は、ビル $i-1$ のすぐ右隣にあるので必ず見える。
+- すでに見えなくなったビルは、新たに見えるようにはならない。
+
+見えるビルの高さは位置の左から右に向かって狭義単調増加する。逆順で格納するスタックでは狭義単調減少になるため、削除すべき要素は末尾に連続して存在する。
+
+よって末尾から $H_i$ より小さい要素を削除し、$H_i$ を末尾に追加すればよい。
+
+### 8.5. 答えの取得とスタックの更新順序
+
+高さ $5$ のビルを処理する場合、スタックに格納している順序は $(8,6,4,2)$ となる。
+
+<div id="bd-step-lab" class="ms-lab bd-lab">
+<div id="bd-step-title" style="font-weight:bold"></div>
+<div id="bd-step-stack" class="ms-choices" aria-live="polite"></div>
+<div id="bd-step-result" class="ms-result" aria-live="polite"></div>
+<div class="ms-actions"><button type="button" id="bd-prev">← 戻る</button><button type="button" id="bd-next">次へ →</button><button type="button" id="bd-step-reset">リセット</button></div>
+<small>スタックの左端が底、右端が末尾（top）。</small>
+</div>
+
+まず、現在のスタックからビル $i$ の答えを取得する。削除・追加はビル $i-1$ のための更新なので、その後に行う。
+
+~~~python
+N = int(input())
+H = list(map(int, input().split()))
+
+st = []
+ans = [0] * N
+
+for i in reversed(range(N)):
+    ans[i] = len(st)
+
+    while st and st[-1] < H[i]:
+        st.pop()
+
+    st.append(H[i])
+
+print(*ans)
+~~~
+
+初期状態では右端のビルから見えるビルが存在しないため、空のスタックでよい。更新によって次のビルから見える集合が正しく管理されるので、すべての答えを求められる。
+
+各ビルは高々 $1$ 回ずつ追加・削除される。時間計算量は $O(N)$、空間計算量は $O(N)$。
+
+### 8.6. 基本問題との比較
+
+| | 基本問題 | Buildings |
+|---|---|---|
+| 走査方向 | 左から右 | 右から左 |
+| 管理対象 | 将来、最も近い大きな要素になり得る添字 | 現在地から見えるビルの高さ |
+| 答えの取得 | `st[-1]`（空なら $-1$） | `len(st)` |
+| 取得タイミング | 削除後・追加前 | 削除前 |
+| 時間計算量 | $O(N)$ | $O(N)$ |
+
+単調スタックというデータ構造を先に決めて解法を当てはめるのではなく、何を管理すべきか、どの要素が今後不要になるかを考える。管理対象が明確になれば、答えの取得方法や更新順序も自然に決まる。
+
+
 
 <style>
 .ms-lab{border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin:1.2em 0;color:#334155;background:#f8fafc;box-sizing:border-box}
@@ -286,5 +473,132 @@ $1$ 回の更新には多くの処理が必要になる場合があるが、全�
   $('ms-x').addEventListener('input',update1);
   $('ms-y').addEventListener('input',update3);
   update1();render2();update3();update4();
+})();
+</script>
+
+
+<style>
+.bd-lab .ms-actions{flex-wrap:wrap}
+.bd-lab .ms-actions button{flex:1 1 auto}
+.bd-lab button:disabled{opacity:.45;cursor:default}
+.bd-lab .ms-choices button[data-active=true]{background:#dbeafe;color:#1d4ed8;border-color:#2563eb}
+.bd-lab .ms-chip:last-child{background:#fff;border-color:#94a3b8}
+.bd-lab .ms-chip[data-drop=true]{color:#b91c1c;background:#fee2e2;border-color:#dc2626;text-decoration:line-through}
+.bd-lab .ms-chip[data-new=true]{background:#dbeafe;border-color:#2563eb;color:#1d4ed8}
+.bd-lab [hidden]{display:none!important}
+</style>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const ns='http://www.w3.org/2000/svg';
+  function visible(h,i){
+    const result=[];
+    let max=-Infinity;
+    for(let j=i+1;j<h.length;j++){
+      if(h[j]>max)result.push(j);
+      max=Math.max(max,h[j]);
+    }
+    return result;
+  }
+  function chart(id,h,{current=-1,shown=[],blocked=[],obstacles=[],muted=[],labels=[],target=-1,unknown=false,selected=[]}={}){
+    const svg=$(id),w=340,base=165,slot=(w-16)/h.length,bw=Math.min(43,slot-10);
+    const unit=135/Math.max(5,...h.filter(v=>v!==null));
+    svg.replaceChildren();
+    function add(tag,attrs,label){
+      const e=document.createElementNS(ns,tag);
+      for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
+      if(label!==undefined)e.textContent=label;
+      svg.appendChild(e);
+    }
+    add('line',{x1:6,x2:334,y1:base,y2:base,stroke:'#94a3b8'});
+    h.forEach((v,i)=>{
+      const x=8+slot*(i+.5),height=v===null?100:v*unit;
+      const color=i===current?'#2563eb':selected.includes(i)||blocked.includes(i)?'#dc2626':obstacles.includes(i)?'#d97706':shown.includes(i)?'#15803d':'#94a3b8';
+      add('rect',{x:x-bw/2,y:base-height,width:bw,height,rx:3,fill:v===null?'none':color,stroke:v===null?'#2563eb':color,'stroke-dasharray':v===null?'4 3':'none',opacity:muted.includes(i)?.25:selected.includes(i)?.28:.9});
+      add('text',{x,y:v===null?base-49:base-height-7,'text-anchor':'middle','font-size':16,'font-weight':'bold',fill:'#334155'},v===null?'?':v);
+      if(selected.includes(i))add('path',{d:'M'+(x-10)+' '+(base-22)+' l20 18 m-20 0 l20 -18',stroke:'#dc2626','stroke-width':2,fill:'none'});
+      add('text',{x,y:base+18,'text-anchor':'middle','font-size':10,fill:color},labels[i]||'');
+    });
+    if(target>=0&&h[target]!==null){
+      const x1=8+slot*(current+.5)+bw/2,x2=8+slot*(target+.5)-bw/2,y=base-h[target]*unit;
+      add('line',{x1,x2,y1:y,y2:y,stroke:blocked.includes(target)?'#dc2626':'#15803d','stroke-dasharray':'4 3','stroke-width':1.8});
+    }
+  }
+  function button(text,fn){
+    const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',fn);return b;
+  }
+  function chips(id,values,{drop=[],fresh=null}={}){
+    $(id).replaceChildren(...values.map(v=>{
+      const e=document.createElement('span');e.className='ms-chip';e.textContent=v;
+      if(drop.includes(v))e.dataset.drop='true';
+      if(v===fresh)e.dataset.new='true';
+      return e;
+    }));
+  }
+  function msg(id,text,status=''){
+    $(id).textContent=text;$(id).dataset.status=status;
+  }
+  const t=[5,1,3,2,4];
+  let target=1;
+  const tb=t.slice(1).map((_,k)=>button((k+2)+'番目',()=>{target=k+1;renderTarget();}));
+  $('bd-target-buttons').replaceChildren(...tb);
+  function renderTarget(){
+    const between=t.slice(1,target),bad=between.flatMap((v,k)=>v>t[target]?[k+1]:[]),ok=bad.length===0;
+    chart('bd-target-svg',t,{current:0,shown:ok?[target]:[],blocked:ok?[]:[target],obstacles:bad,muted:t.flatMap((_,i)=>i>target?[i]:[]),target,labels:t.map((_,i)=>i===0?'現在地':i===target?'見る対象':bad.includes(i)?'遮る':'')});
+    tb.forEach((b,k)=>{b.dataset.active=String(target===k+1);b.setAttribute('aria-pressed',String(target===k+1));});
+    msg('bd-target-result','間の高さ：'+(between.join(', ')||'なし')+' ／ 対象の高さ：'+t[target]+' ／ '+(ok?'見える':'見えない'));
+  }
+  const h=[4,1,3,2];let pos=h.length-1;
+  function renderMove(){
+    const shown=visible(h,pos);
+    chart('bd-move-svg',h,{current:pos,shown,blocked:h.flatMap((_,i)=>i>pos&&!shown.includes(i)?[i]:[]),muted:h.flatMap((_,i)=>i<pos?[i]:[]),labels:h.map((_,i)=>i===pos?'現在地':shown.includes(i)?'見える':i>pos?'見えない':'')});
+    msg('bd-move-result','見える高さ：'+(shown.map(i=>h[i]).join(', ')||'なし')+' ／ 答え：'+shown.length);
+    $('bd-left').disabled=pos===0;$('bd-right').disabled=pos===h.length-1;
+  }
+  $('bd-left').addEventListener('click',()=>{if(pos>0)pos--;renderMove();});
+  $('bd-right').addEventListener('click',()=>{if(pos<h.length-1)pos++;renderMove();});
+  $('bd-move-reset').addEventListener('click',()=>{pos=h.length-1;renderMove();});
+  const q=[2,4,6,8],sel=new Set();let solved=false,added=false;
+  const qb=q.map(v=>button(v,()=>{
+    if(sel.has(v))sel.delete(v);else sel.add(v);
+    solved=false;added=false;renderQuiz();
+    msg('bd-quiz-result','選択：'+(q.filter(x=>sel.has(x)).join(', ')||'なし'));
+  }));
+  $('bd-quiz-buttons').replaceChildren(...qb);
+  const addButtons=[2,4,5,6,8].map(v=>button(v,()=>{
+    added=v===5;renderQuiz();
+    msg('bd-add-result',added?'正解！ 5はすぐ右隣なので必ず見える。管理対象は 5, 6, 8。':'新しく右隣になったビルを考えよう。',added?'correct':'wrong');
+  }));
+  $('bd-add-buttons').replaceChildren(...addButtons);
+  function renderQuiz(){
+    const values=[null,5,...q];
+    chart('bd-quiz-svg',values,{current:0,shown:solved?[4,5,...(added?[1]:[])]:[2,3,4,5],selected:q.flatMap((v,k)=>sel.has(v)?[k+2]:[]),labels:['移動先',added?'追加':'元の現在地',...q.map(v=>sel.has(v)?'除外':'')]});
+    qb.forEach((b,k)=>b.setAttribute('aria-pressed',String(sel.has(q[k]))));
+    $('bd-add-stage').hidden=!solved;
+    if(!solved)msg('bd-add-result','');
+  }
+  $('bd-quiz-check').addEventListener('click',()=>{
+    solved=sel.size===2&&sel.has(2)&&sel.has(4);added=false;renderQuiz();
+    msg('bd-quiz-result',solved?'正解！ 2と4は5に遮られる。':sel.has(6)||sel.has(8)?'5より高いビルは遮られない。':'5より低いビルは今後見えるだろうか？',solved?'correct':'wrong');
+    if(solved)msg('bd-add-result','数字を押して回答する。');
+  });
+  $('bd-quiz-reset').addEventListener('click',()=>{sel.clear();solved=false;added=false;renderQuiz();msg('bd-quiz-result','数字を押すと選択できる。');});
+  let step=0;
+  const stepStates=[
+    {title:'① 答えを取得',values:[8,6,4,2],message:'ans[i] = len(st) = 4。まず現在地から見えるビルを数える。'},
+    {title:'② 末尾から不要な要素を削除',values:[8,6,4,2],drop:[4,2],message:'次の現在地のために、5より低い2と4を削除する。'},
+    {title:'③ 現在のビルを追加',values:[8,6,5],fresh:5,message:'5を末尾に追加。次の現在地から見えるビルの管理が完了。'}
+  ];
+  function renderStep(){
+    const s=stepStates[step];$('bd-step-title').textContent=s.title;
+    chips('bd-step-stack',s.values,{drop:s.drop||[],fresh:s.fresh});
+    msg('bd-step-result',s.message);
+    $('bd-prev').disabled=step===0;$('bd-next').disabled=step===2;
+  }
+  $('bd-prev').addEventListener('click',()=>{if(step>0)step--;renderStep();});
+  $('bd-next').addEventListener('click',()=>{if(step<2)step++;renderStep();});
+  $('bd-step-reset').addEventListener('click',()=>{step=0;renderStep();});
+  renderTarget();renderMove();renderQuiz();renderStep();
 })();
 </script>
