@@ -183,6 +183,33 @@
 \boxed{\lfloor\log_2 N\rfloor=N.\mathrm{bit\_length}()-1}
 $$</div></p>
 </div>
+<h2>床関数の定義を用いた証明</h2>
+<p>$b$ = <code>N.bit_length()</code> とおく。</p>
+<p>2進数の桁数の定義より、</p>
+<div class="math-block">
+<p><div>$$
+2^{b-1}\leq N\lt 2^b
+$$</div></p>
+</div>
+<p>各辺の底 $2$ の対数を取ると、</p>
+<div class="math-block">
+<p><div>$$
+b-1\leq\log_2 N\lt b
+$$</div></p>
+</div>
+<p>ここで $b$ は整数なので、</p>
+<ul>
+<li>$b-1$ は $\log_2 N$ 以下の整数である。</li>
+<li>$b$ 以上の整数はすべて $\log_2 N$ より大きい。</li>
+</ul>
+<p>したがって、$\log_2 N$ 以下の最大の整数は $b-1$ である。床関数の定義より、</p>
+<div class="math-block">
+<p><div>$$
+\boxed{\lfloor\log_2 N\rfloor=b-1}
+$$</div></p>
+</div>
+<p>以上で証明が完了する。</p>
+<p>以下では、2つの不等式を導き、その解の一意性を背理法で示す別証明も記録する。</p>
 <h2>1. それぞれの定義から不等式を導く</h2>
 <p>$b$ = <code>N.bit_length()</code> とおく。</p>
 <p>$b$ 桁の2進数の最小値は、最上位ビットだけが $1$ である $2^{b-1}$。最大値はすべてのビットが $1$ である $2^b-1$ なので、</p>
