@@ -766,6 +766,74 @@ a <span class="token operator">=</span> <span class="token punctuation">[</span>
 <span class="token keyword">print</span><span class="token punctuation">(</span>excluding_each<span class="token punctuation">(</span>a<span class="token punctuation">,</span> <span class="token builtin">min</span><span class="token punctuation">,</span> inf<span class="token punctuation">)</span><span class="token punctuation">)</span>  <span class="token comment"># [3, 2, 2]</span>
 </code></pre>
 <p>リボンの答えは <code>max(excluding_each(a, gcd, 0))</code>。どの位置を外すかをすべて試し、左右の累積を再利用するので、演算の呼び出しは全体で O(N) 回、追加領域は O(N)。</p>
+<p><a id="card-extrema"></a></p>
+<h2>7. カードを順に使って最大値を作る（2026/12/07）</h2>
+<h3>問題</h3>
+<p>最初は <code>x = 0</code>。各カード <code>(a, b)</code> を順に使い、そのたびに <code>x + a</code> と <code>b − x</code> のどちらかを新しい値にする。最後の値を最大にしたい。</p>
+<p>入力は枚数 N と、続く N 行の整数 a, b（1 ≤ N ≤ 200,000、0 ≤ a, b ≤ 10⁹）。出力は最後の最大値。</p>
+<p><strong>仮説</strong>　毎回、大きい方だけを残せばよい？</p>
+<h3>段階的なヒント</h3>
+<ol>
+<li>1枚目で 1 と 2 が作れたとする。2枚目で、捨てた 1 が役に立つとしたら、どちらの操作だろう？</li>
+<li>2枚目を <code>(0, b)</code> にする。1 から作れる <code>b − 1</code> が、2 を残した場合の最大値を初めて超えるのはいつだろう？</li>
+</ol>
+<h3>反例の作り方</h3>
+<p>最小性はカードの枚数で測る。1枚なら大きい方を選んだ時点で終わるので、2枚で試す。1枚目を <code>(1, 2)</code> にすると、0 から 1 と 2 が作れる。2枚目は a を 0 に固定し、b だけを 0 から 1 ずつ増やす。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">b</th>
+<th style="text-align:right">1 からの最大</th>
+<th style="text-align:right">2 からの最大（仮説）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right"><strong>4</strong></td>
+<td style="text-align:right"><strong>3</strong></td>
+<td style="text-align:right"><strong>2</strong></td>
+</tr>
+</tbody>
+</table>
+<p>b = 4 で初めて逆転する。2 を残すと、そのままでも 4 − 2 でも 2。捨てた 1 からは <strong>4 − 1 = 3</strong> が作れる。</p>
+<h3>解法の正当性</h3>
+<p>では、作れる値が100個あったら、全部覚える必要があるかな？　<strong>次にどちらの操作を選ぶか</strong>で考えると絞れる。</p>
+<ul>
+<li><strong>x + a を選ぶ場合</strong>　100個すべてに同じ a を足す。元の最大値に足せば、結果も最大になる。</li>
+<li><strong>b − x を選ぶ場合</strong>　同じ b から引く。引く量が小さいほど結果が大きいので、元の最小値を使えばよい。</li>
+</ul>
+<p>この2候補の大きい方が、次の最大値になる。どの選び方も上のどちらかに入るし、どちらの候補も実際に作れた値から計算している。</p>
+<p>もう1枚先を考えると、そのときも引き算に使う最小値が要る。では、<strong>次の最小値</strong>はどこから作れるか？　足し算なら一番小さい値に足す。引き算なら一番大きい値を引く。この2候補の小さい方を取ればよい。</p>
+<p>つまり、<strong>今の両端を知っていれば、次の両端も作れる。</strong> 最初の両端はどちらも 0。これをカードの枚数だけ繰り返せば、最後の最大値が手に入る。</p>
+<pre class="language-python"><code class="language-python">lo <span class="token operator">=</span> hi <span class="token operator">=</span> <span class="token number">0</span>
+<span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">(</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    a<span class="token punctuation">,</span> b <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    next_hi <span class="token operator">=</span> <span class="token builtin">max</span><span class="token punctuation">(</span>hi <span class="token operator">+</span> a<span class="token punctuation">,</span> b <span class="token operator">-</span> lo<span class="token punctuation">)</span>
+    next_lo <span class="token operator">=</span> <span class="token builtin">min</span><span class="token punctuation">(</span>lo <span class="token operator">+</span> a<span class="token punctuation">,</span> b <span class="token operator">-</span> hi<span class="token punctuation">)</span>
+    lo<span class="token punctuation">,</span> hi <span class="token operator">=</span> next_lo<span class="token punctuation">,</span> next_hi
+<span class="token keyword">print</span><span class="token punctuation">(</span>hi<span class="token punctuation">)</span>
+</code></pre>
+<p>時間は O(N)、追加領域は O(1)。</p>
 <h2>反例を作るための方針</h2>
 <table>
 <thead>
