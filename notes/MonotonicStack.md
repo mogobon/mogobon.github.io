@@ -212,8 +212,7 @@ for i in range(N):
 
 <div class="math-block">
 $
-V_i=\{j\mid i\lt j,\ 
-H_k\lt H_j\quad(\forall k:\ i\lt k\lt j)\}
+V_i=\{j\mid i\lt j,\ H_j=\max(H_{i+1},\ldots,H_j)\}
 $
 </div>
 
