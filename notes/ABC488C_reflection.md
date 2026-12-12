@@ -95,13 +95,13 @@ tags: [ABC, 振り返り, 考察]
 
 よって、
 
-\[
-\begin{aligned}
+<div style="overflow-x:auto;text-align:center;margin:1em 0">
+$$\begin{aligned}
 c(l)&=\mathrm{acc}[l+K]-\mathrm{acc}[l],\\
 \mathrm{cost}(l)&=K-c(l),\\
 \mathrm{ans}&=\min_{0\le l\le N-K}\mathrm{cost}(l).
-\end{aligned}
-\]
+\end{aligned}$$
+</div>
 
 累積和を用いれば、各区間を $O(1)$ で評価できる。時間計算量・空間計算量はともに $O(N)$。
 
