@@ -180,36 +180,26 @@
 <p><a href="https://atcoder.jp/contests/abc488/tasks/abc488_c">問題：ABC488 C - Swap to Gather 2</a></p>
 <h2>1. コンテスト中の考察</h2>
 <p>任意の2文字を交換し、すべての1を連続させる最小操作回数を求める問題。</p>
-<table>
-<thead>
-<tr>
-<th>段階</th>
-<th>考察・結果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>連続する1の個数と前後の0の個数が支配的と考えたが失敗。</td>
-</tr>
-<tr>
-<td>2</td>
-<td>両端の1と0をマッチング。SortedSetでpop時にKeyError、RE1・WA9。</td>
-</tr>
-<tr>
-<td>3</td>
-<td>移動距離は無関係で、0と1の個数に依存すると気づいた。</td>
-</tr>
-<tr>
-<td>4</td>
-<td>既存の1の塊を固定し、そこに集約する方針へ。</td>
-</tr>
-<tr>
-<td>5</td>
-<td>累積和で左右の塊を評価したがWA9。デバッグ中に、さらに離れた移動不要な1の考慮漏れに気づいた。</td>
-</tr>
-</tbody>
+<style>
+.abc488-tibble-wrap{overflow-x:auto;margin:1.2em 0}
+.abc488-tibble{border-collapse:collapse;width:100%;min-width:320px;font-size:.94em;line-height:1.65;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
+.abc488-tibble th,.abc488-tibble td{border:0;border-bottom:1px solid rgba(148,163,184,.35);text-align:left;padding:9px 12px;vertical-align:top}
+.abc488-tibble thead th{font-weight:700;background:rgba(148,163,184,.09);border-bottom:1px solid #94a3b8}
+.abc488-tibble tbody th{font-weight:600;white-space:nowrap}
+.abc488-tibble tbody tr:nth-child(even){background:rgba(148,163,184,.07)}
+.abc488-tibble tbody tr:last-child>*{border-bottom:0}
+@media(max-width:480px){.abc488-tibble th,.abc488-tibble td{padding:8px 7px}}
+</style>
+<div class="abc488-tibble-wrap">
+<table class="abc488-tibble">
+<thead><tr><th scope="col">段階</th><th scope="col">考察・結果</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>連続する1の個数と前後の0の個数が支配的と考えたが失敗。</td></tr>
+<tr><th scope="row">2</th><td>両端の1と0をマッチング。SortedSetでpop時にKeyError、RE1・WA9。</td></tr>
+<tr><th scope="row">3</th><td>移動距離は無関係で、0と1の個数に依存すると気づいた。</td></tr>
+<tr><th scope="row">4</th><td>既存の1の塊を固定し、そこに集約する方針へ。</td></tr>
+<tr><th scope="row">5</th><td>累積和で左右の塊を評価したがWA9。デバッグ中に、さらに離れた移動不要な1の考慮漏れに気づいた。</td></tr></tbody>
 </table>
+</div>
 <p>局所的な操作から大域的な最終形へ視点を移せたことはよかった。しかし、既存の塊に拘束され、再び局所的な考察へ戻ってしまった。</p>
 <p>連続する1が多いことと、そこに集約すれば交換回数が少ないことは別の命題である。</p>
 <p><svg viewBox="0 0 350 139" style="display:block;width:100%;max-width:600px;height:auto;margin:12px auto" role="img" aria-label="最大の塊を含む区間より左側の区間の方が交換が少ない"><text x="10" y="12" font-size="11" fill="#b45309">最大の塊を含む場合：3回</text><rect x="10" y="20" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="23.5" y="38" text-anchor="middle" fill="#334155" font-size="14">1</text><rect x="40" y="20" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="53.5" y="38" text-anchor="middle" fill="#334155" font-size="14">0</text><rect x="70" y="20" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="83.5" y="38" text-anchor="middle" fill="#334155" font-size="14">1</text><rect x="100" y="20" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="113.5" y="38" text-anchor="middle" fill="#334155" font-size="14">0</text><rect x="130" y="20" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="143.5" y="38" text-anchor="middle" fill="#334155" font-size="14">1</text><rect x="160" y="20" width="27" height="27" rx="3" fill="#ffedd5" stroke="#d97706"/><text x="173.5" y="38" text-anchor="middle" fill="#92400e" font-size="14">0</text><rect x="190" y="20" width="27" height="27" rx="3" fill="#ffedd5" stroke="#d97706"/><text x="203.5" y="38" text-anchor="middle" fill="#92400e" font-size="14">0</text><rect x="220" y="20" width="27" height="27" rx="3" fill="#ffedd5" stroke="#d97706"/><text x="233.5" y="38" text-anchor="middle" fill="#92400e" font-size="14">0</text><rect x="250" y="20" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="263.5" y="38" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="280" y="20" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="293.5" y="38" text-anchor="middle" fill="#065f46" font-size="14">1</text><path d="M160 50v6h147v-6" fill="none" stroke="#d97706" stroke-width="1.5"/><text x="10" y="78" font-size="11" fill="#047857">左側に集約する場合：2回</text><rect x="10" y="86" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="23.5" y="104" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="40" y="86" width="27" height="27" rx="3" fill="#ffedd5" stroke="#d97706"/><text x="53.5" y="104" text-anchor="middle" fill="#92400e" font-size="14">0</text><rect x="70" y="86" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="83.5" y="104" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="100" y="86" width="27" height="27" rx="3" fill="#ffedd5" stroke="#d97706"/><text x="113.5" y="104" text-anchor="middle" fill="#92400e" font-size="14">0</text><rect x="130" y="86" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="143.5" y="104" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="160" y="86" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="173.5" y="104" text-anchor="middle" fill="#334155" font-size="14">0</text><rect x="190" y="86" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="203.5" y="104" text-anchor="middle" fill="#334155" font-size="14">0</text><rect x="220" y="86" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="233.5" y="104" text-anchor="middle" fill="#334155" font-size="14">0</text><rect x="250" y="86" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="263.5" y="104" text-anchor="middle" fill="#334155" font-size="14">1</text><rect x="280" y="86" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="293.5" y="104" text-anchor="middle" fill="#334155" font-size="14">1</text><path d="M10 116v6h147v-6" fill="none" stroke="#059669" stroke-width="1.5"/></svg></p>
@@ -285,45 +275,38 @@ acc <span class="token operator">=</span> <span class="token punctuation">[</spa
           <span class="token keyword">for</span> l <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N <span class="token operator">-</span> K <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre>
 <h2>4. 弱点と再発防止</h2>
-<table>
-<thead>
-<tr>
-<th>過去の問題</th>
-<th>本番中の考察</th>
-<th>有効だった考察</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://atcoder.jp/contests/abc484/tasks/abc484_d">ABC484 D</a></td>
-<td>完成数列の性質</td>
-<td>生成操作のパラメータ化</td>
-</tr>
-<tr>
-<td><a href="https://atcoder.jp/contests/abc486/tasks/abc486_e">ABC486 E</a></td>
-<td>個々の歩道</td>
-<td>同じ状態の歩道を統合</td>
-</tr>
-<tr>
-<td><a href="https://atcoder.jp/contests/awc0208/tasks/awc0208_d">保冷庫の順序問題</a></td>
-<td>個々の値の大小</td>
-<td>順序による目的関数の変化</td>
-</tr>
-<tr>
-<td><a href="https://atcoder.jp/contests/abc488/tasks/abc488_c">ABC488 C</a></td>
-<td>個々の交換・既存の塊</td>
-<td>最終形と操作前との差分</td>
-</tr>
-</tbody>
+<h3>過去の問題と今回の共通点</h3>
+<div class="abc488-tibble-wrap">
+<table class="abc488-tibble">
+<thead><tr><th scope="col">問題</th><th scope="col">何を考えていたか</th><th scope="col">何を固定・削減したか</th></tr></thead>
+<tbody><tr><th scope="row"><a href="https://atcoder.jp/contests/abc484/tasks/abc484_d">ABC484 D</a></th><td>カード移動後の数列を直接分類し、重複しない数え方を考えた。</td><td>操作を取り出す位置 i と挿入先 j で表す。同じ数列を作る操作の重複を除いて数える。</td></tr>
+<tr><th scope="row"><a href="https://atcoder.jp/contests/abc486/tasks/abc486_e">ABC486 E</a></th><td>重みが増加する歩道を1本ずつDFSで列挙しようとした。</td><td>現在の頂点と直前の辺の重みが同じ歩道は、今後の選択肢が同じ。総和が最大の歩道だけ残す。</td></tr>
+<tr><th scope="row"><a href="https://atcoder.jp/contests/awc0208/tasks/awc0208_d">保冷庫の順序問題</a></th><td>保冷庫単体の PT が小さいものから搬出しようとした。</td><td>隣接する2台の順序だけを変え、消費電力量の差を取る。自分自身の搬出中の消費や、それ以外の保冷庫の消費は差から消える。</td></tr>
+<tr><th scope="row"><a href="https://atcoder.jp/contests/abc488/tasks/abc488_c">ABC488 C</a></th><td>既存の1の塊を固定し、左右の0と1をどう交換するか考えた。</td><td>1の総数 K が不変なので、操作後の区間の左端 l だけを決める。交換順序や位置の対応付けは不要。</td></tr></tbody>
 </table>
-<p>ABC484 Dとは逆に、今回は最終形のパラメータ化が有効だった。どちらかの考え方に固執するのではなく、<strong>どちらをパラメータ化すれば問題の自由度を減らせるか</strong>を考えたい。</p>
-<p>今回の課題はアルゴリズム知識の不足というより、発見した性質の重要度の評価と、探索対象の定義にあった。</p>
-<ul>
-<li>自明な性質も書き出し、探索変数を減らせないか考える。</li>
-<li>操作前の状態を一旦忘れ、目的を満たす最終形を独立に定義する。</li>
-<li>最終形を固定し、コスト計算と最適化を分離できないか考える。</li>
-<li>WA時は条件を追加する前に、仮説の正当性を小さな反例で検証する。</li>
-</ul>
+</div>
+<p>表だけでは具体的な考察を思い出せないので、各問題の転換点を残す。</p>
+<p><strong>ABC484 D：最終形ではなく生成操作を数える。</strong> 例えば A = (1, 2, 2) では、2番目の2を先頭に移しても、3番目の2を先頭に移しても (2, 1, 2) になる。操作 (i, j) を候補として定義し、同じ結果を生む操作の重複をどう除くかに問題を分解する。</p>
+<p><strong>ABC486 E：過去の経路を捨てる。</strong> 頂点 u に到達した歩道Aの辺の重みが (1, 5)、歩道Bが (2, 4, 5) なら、総和は6と11。どちらも最後の重みが5なので、次に使える辺は同じである。Bだけ残せばよく、Aから先を探索する必要はない。<a href="ABC486E_reflection.html">振り返り記事</a></p>
+<p><strong>保冷庫：順序を変えても変わらない項を捨てる。</strong> 2台 x, y の順序を入れ替えた場合、消費電力量の差は P_y T_x − P_x T_y だけになる。PTの総和も、それ以前の経過時間も変わらない。例えば T_x = T_y = 1、P_x = 1、P_y = 2 なら、x→y は5、y→x は4。PTの昇順は誤りである。<a href="AWC0208D.html">振り返り記事</a></p>
+<p><strong>ABC488 C：交換の過程を捨てる。</strong> S = 11011 では、1の総数は4なので、最終形は11110か01111の2通りだけ。どちらも対象区間内に0が1個あるため、答えは1。既存の塊の長さや、左右のどちらから1を持ってくるかを考える必要はない。</p>
+<p>ABC484 Dとは逆に、今回は最終形のパラメータ化が有効だった。違いは、ABC484 Dでは異なる操作が同じ完成数列を生むため重複を除く必要があり、ABC488 Cでは完成形を指定すると最小交換回数が一意に決まることである。</p>
+<p><strong>操作と最終形のどちらをパラメータ化すれば問題の自由度を減らせるか</strong>は、固定した後に何を数えればよいか、何が不要になるかまで具体的に考えて判断したい。</p>
+<h3>本番で何をすればよかったか</h3>
+<p>今回、累積和やSortedSetを知っていても解けなかったのは、何を全探索し、何を計算するかを定義する前に、交換方法の実装へ進んだからである。</p>
+<p>次に同じような問題に出会ったら、コードを書く前に次の順で紙に書く。</p>
+<div class="abc488-tibble-wrap">
+<table class="abc488-tibble">
+<thead><tr><th scope="col">確認すること</th><th scope="col">今回なら何を書くか</th></tr></thead>
+<tbody><tr><th scope="row">変わらない量</th><td>交換しても1の総数 K は変わらない。例えば K = 4 なら完成形の1の塊の長さも必ず4。</td></tr>
+<tr><th scope="row">自分で決められる量</th><td>完成形を 0…0 1…1 0…0 と書く。区間の右端 r は l + K と決まるので、左端 l だけ全探索する。</td></tr>
+<tr><th scope="row">固定した後の評価</th><td>例えば S = 11011、区間 [0,4) を選ぶと 1101。区間内の0は1個、外の1も1個。どの1をどこへ動かすかを列挙せず、コスト1と分かる。</td></tr>
+<tr><th scope="row">正当性</th><td>1回の交換で区間内の0を高々1個減らせる。外の1と内の0は同数なので、すべて交換すればその下限を達成できる。</td></tr>
+<tr><th scope="row">高速化</th><td>ここで初めて累積和を使う。長さ K の区間の1の数を acc[l+K] − acc[l] で取得する。</td></tr></tbody>
+</table>
+</div>
+<p>WAが出た場合も、すぐに L1、R1 のような管理変数を追加するのではなく、まず仮説を小さな入力で検証する。今回なら 11011 を手で解いて答え1を求め、計算部分の答え2と比較する。塊単位の評価が、塊の一部分だけ残す場合を表せていないと分かる。</p>
+<p><strong>自明な性質を書き出す目的は、知っていることを確認するためではなく、探索する変数を減らすためである。</strong> 今回なら K を書き出した直後に r = l + K と式にするところまで行う。</p>
 <h3>時間配分</h3>
 <p>Cに100分近く費やし、終了時はWA2件が残ったとの振り返り。D・Eも分からず、Dに数十分使う勇気がなく数分でCに戻った。</p>
 <p>考察が前進しているなら継続してよいが、条件分岐が増え続け、新しい考察が15分ほど出ない場合は、一旦別の問題に移ることも検討する。既に費やした時間ではなく、残り時間で得られる成果を基準に判断する。</p>
