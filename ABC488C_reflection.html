@@ -266,13 +266,13 @@
 })();
 </script>
 <p>よって、</p>
-<p>[
-\begin{aligned}
-c(l)&amp;=\mathrm{acc}[l+K]-\mathrm{acc}[l],\
-\mathrm{cost}(l)&amp;=K-c(l),\
-\mathrm{ans}&amp;=\min_{0\le l\le N-K}\mathrm{cost}(l).
-\end{aligned}
-]</p>
+<div style="overflow-x:auto;text-align:center;margin:1em 0">
+$$\begin{aligned}
+c(l)&=\mathrm{acc}[l+K]-\mathrm{acc}[l],\\
+\mathrm{cost}(l)&=K-c(l),\\
+\mathrm{ans}&=\min_{0\le l\le N-K}\mathrm{cost}(l).
+\end{aligned}$$
+</div>
 <p>累積和を用いれば、各区間を $O(1)$ で評価できる。時間計算量・空間計算量はともに $O(N)$。</p>
 <pre class="language-python"><code class="language-python">N <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 S <span class="token operator">=</span> <span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
