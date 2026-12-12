@@ -40,6 +40,58 @@ tags: [ABC, 振り返り, 考察]
 
 <svg viewBox="0 0 350 120" style="display:block;width:100%;max-width:600px;height:auto;margin:12px auto" role="img" aria-label="11011 の左端と中央を交換"><text x="10" y="12" font-size="11" fill="currentColor">操作前：11011</text><rect x="10" y="18" width="27" height="27" rx="3" fill="#ffedd5" stroke="#d97706"/><text x="23.5" y="36" text-anchor="middle" fill="#92400e" font-size="14">1</text><rect x="40" y="18" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="53.5" y="36" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="70" y="18" width="27" height="27" rx="3" fill="#ffedd5" stroke="#d97706"/><text x="83.5" y="36" text-anchor="middle" fill="#92400e" font-size="14">0</text><rect x="100" y="18" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="113.5" y="36" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="130" y="18" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="143.5" y="36" text-anchor="middle" fill="#065f46" font-size="14">1</text><path d="M23.5 49 C23.5 76 83.5 76 83.5 49" fill="none" stroke="#d97706" stroke-width="1.8"/><path d="M79.5 55l4-6 4 6" fill="none" stroke="#d97706" stroke-width="1.8"/><text x="103" y="65" font-size="11" fill="#b45309">交換1回</text><rect x="10" y="86" width="27" height="27" rx="3" fill="#f1f5f9" stroke="#94a3b8"/><text x="23.5" y="104" text-anchor="middle" fill="#334155" font-size="14">0</text><rect x="40" y="86" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="53.5" y="104" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="70" y="86" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="83.5" y="104" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="100" y="86" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="113.5" y="104" text-anchor="middle" fill="#065f46" font-size="14">1</text><rect x="130" y="86" width="27" height="27" rx="3" fill="#d1fae5" stroke="#059669"/><text x="143.5" y="104" text-anchor="middle" fill="#065f46" font-size="14">1</text></svg>
 
+### この問題のずるいところ
+
+#### ① 1の塊を作る問題なのに、既存の塊を単位にすると考察が難しくなる
+
+「1をひとまとまりにする」と聞けば、RLEで現在の1の塊と0の塊を取り出し、それらを結合することを考えるのは自然である。塊の個数や長さが重要に見えるからである。
+
+しかし、例えば 11011 を 11110 にする場合、右側の塊 11 のうち片方だけを残し、もう片方を中央の0と交換する。最終形の境界は、既存の塊の途中にも置かれる。
+
+RLE自体が誤りなのではない。問題文に登場する「塊」は操作後に作りたいものであって、操作前の塊がそのまま保存されるとは限らない。
+
+本番では L0, L1, R0, R1 と周囲の塊を管理し始めた。さらに離れた塊や、塊の一部分まで考慮しなければならなくなった時点で、管理単位を見直す余地があった。
+
+#### ② 交換する問題なのに、交換方法を決める必要がない
+
+例えば 1001011 を 1111000 にすることを考える（位置は1-indexed）。
+
+<div style="max-width:460px;margin:1em auto;border:1px solid #94a3b8;border-radius:8px;padding:12px">
+<svg viewBox="0 0 320 132" role="img" aria-label="位置2と3の0を位置6と7の1と交換する。対応を入れ替えても交換回数は2回" style="display:block;width:100%;height:auto">
+<text x="30" y="12" text-anchor="middle" font-size="10" fill="#64748b">1</text><rect x="13" y="18" width="34" height="28" rx="4" fill="#d1fae5" stroke="#059669"/><text x="30" y="37" text-anchor="middle" font-size="14" fill="#334155">1</text><text x="72" y="12" text-anchor="middle" font-size="10" fill="#64748b">2</text><rect x="55" y="18" width="34" height="28" rx="4" fill="#ffedd5" stroke="#d97706"/><text x="72" y="37" text-anchor="middle" font-size="14" fill="#334155">0</text><text x="114" y="12" text-anchor="middle" font-size="10" fill="#64748b">3</text><rect x="97" y="18" width="34" height="28" rx="4" fill="#ffedd5" stroke="#d97706"/><text x="114" y="37" text-anchor="middle" font-size="14" fill="#334155">0</text><text x="156" y="12" text-anchor="middle" font-size="10" fill="#64748b">4</text><rect x="139" y="18" width="34" height="28" rx="4" fill="#d1fae5" stroke="#059669"/><text x="156" y="37" text-anchor="middle" font-size="14" fill="#334155">1</text><text x="198" y="12" text-anchor="middle" font-size="10" fill="#64748b">5</text><rect x="181" y="18" width="34" height="28" rx="4" fill="#f1f5f9" stroke="#94a3b8"/><text x="198" y="37" text-anchor="middle" font-size="14" fill="#334155">0</text><text x="240" y="12" text-anchor="middle" font-size="10" fill="#64748b">6</text><rect x="223" y="18" width="34" height="28" rx="4" fill="#ffedd5" stroke="#d97706"/><text x="240" y="37" text-anchor="middle" font-size="14" fill="#334155">1</text><text x="282" y="12" text-anchor="middle" font-size="10" fill="#64748b">7</text><rect x="265" y="18" width="34" height="28" rx="4" fill="#ffedd5" stroke="#d97706"/><text x="282" y="37" text-anchor="middle" font-size="14" fill="#334155">1</text>
+<rect x="10" y="15" width="166" height="34" rx="5" fill="none" stroke="#059669" stroke-width="1.8"/>
+<path d="M72 50 Q156 99 240 50 M114 50 Q198 78 282 50" stroke="#d97706" fill="none" stroke-width="1.6"/>
+<text x="160" y="93" text-anchor="middle" font-size="11" fill="#92400e">どちらの対応付けでも2回</text>
+<rect x="13" y="101" width="34" height="27" rx="4" fill="#d1fae5" stroke="#059669"/><text x="30" y="119" text-anchor="middle" font-size="14" fill="#334155">1</text><rect x="55" y="101" width="34" height="27" rx="4" fill="#d1fae5" stroke="#059669"/><text x="72" y="119" text-anchor="middle" font-size="14" fill="#334155">1</text><rect x="97" y="101" width="34" height="27" rx="4" fill="#d1fae5" stroke="#059669"/><text x="114" y="119" text-anchor="middle" font-size="14" fill="#334155">1</text><rect x="139" y="101" width="34" height="27" rx="4" fill="#d1fae5" stroke="#059669"/><text x="156" y="119" text-anchor="middle" font-size="14" fill="#334155">1</text><rect x="181" y="101" width="34" height="27" rx="4" fill="#f1f5f9" stroke="#94a3b8"/><text x="198" y="119" text-anchor="middle" font-size="14" fill="#334155">0</text><rect x="223" y="101" width="34" height="27" rx="4" fill="#f1f5f9" stroke="#94a3b8"/><text x="240" y="119" text-anchor="middle" font-size="14" fill="#334155">0</text><rect x="265" y="101" width="34" height="27" rx="4" fill="#f1f5f9" stroke="#94a3b8"/><text x="282" y="119" text-anchor="middle" font-size="14" fill="#334155">0</text>
+</svg>
+</div>
+
+2と6、3と7を交換しても、2と7、3と6を交換しても、操作回数は2回である。任意の2文字を交換できるので、距離にも対応付けにも依存しない。
+
+本番ではSortedSetで交換相手を探していたが、「交換相手を変えると操作回数も変わるか？」と考えれば、マッチング自体が不要と気づく可能性があった。移動距離が無関係だと見抜いた時点で、その性質をここまで利用したかった。
+
+#### ③ 自明すぎる性質が、探索対象を決める
+
+1の総数が変わらないことは本番でも分かっていた。しかし、それは当たり前の事実に見え、考察する優先度を下げた。
+
+「1をひとまとまりにする」と「左端 l を全探索する」の間には、次の言い換えが必要だった。
+
+<div style="max-width:460px;margin:1em auto;text-align:center;line-height:1.7">
+<div style="border:1px solid #94a3b8;border-radius:8px;padding:9px">1をひとまとまりにする</div>
+<div>↓ 1の総数 K は変わらない</div>
+<div style="border:1px solid #94a3b8;border-radius:8px;padding:9px">長さ K の区間をすべて1にする</div>
+<div>↓ 長さは既に決まっている</div>
+<div style="border:1px solid #94a3b8;border-radius:8px;padding:9px">どの位置に区間を置くか決める</div>
+<div>↓</div>
+<div style="border:1px solid #059669;border-radius:8px;padding:9px"><strong>区間の左端 l を全探索する</strong></div>
+</div>
+
+「1を集める」と考えると1が主体になり、どの1をどこに動かすかを考えたくなる。「区間を1で埋める」と言い換えると、区間が主体になり、どこに置くかを考えられる。
+
+**問題文で操作する対象と、解法で探索する対象は必ずしも一致しない。**
+
+このような発想の切り替えは、正解を知ってからなら自然に説明できる。しかし、RLEという合理的な出発点から、初見でその考察を捨てるべきだと判断することは別の難しさである。解法の正当性を説明することと、その解法を初見で発見できることは区別して振り返りたい。
+
 ## 2. なぜ解けなかったか
 
 今回は「1の総数が不変であることに気づかなかった」のではなく、**気づいていたが、自明な性質であるため、解法への貢献度が低いと判断した。**
