@@ -185,12 +185,20 @@
 <p>投票先が (第一希望, 第二希望) = (1,3),(1,3),(2,1),(3,2) の場合を考える。</p>
 <div class="tbw"><table class="tb"><thead><tr><th>辞退者</th><th>候補1</th><th>候補2</th><th>候補3</th><th>当選</th></tr></thead><tbody><tr><td>なし</td><td>2</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1</td><td>—</td><td>1</td><td>3</td><td>3</td></tr><tr><td>2</td><td>3</td><td>—</td><td>1</td><td>1</td></tr><tr><td>3</td><td>2</td><td>2</td><td>—</td><td>1</td></tr></tbody></table></div>
 <p>辞退者1の場合に変わったのは、候補1に投票する予定だった2票だけ。それ以外の投票を数え直す必要はない。</p>
+<h3>辞退する人を変えたとき、どの票が変わるのか</h3>
+<p>投票者の第一希望をa、第二希望をbとする。候補kが辞退してもa≠kならその票は変わらない。a=kのときだけ投票先がkからbへ変わる。この条件を書いてみると、N通りの選挙を最初から実行する必要はないことが分かる。</p>
+<p><strong>候補者ごとの通常時の得票数と、その候補者が辞退した場合に移る票の行き先の管理。</strong></p>
+<p>候補kを指定したとき、第一希望がkの投票だけ取得したい。そのため第一希望を添字とするリストに第二希望を格納する。同じ第二希望が複数回出現しても、票数を数えるので重複を削除してはいけない。すべての辞退者を1回ずつ調べても、各投票は自分の第一希望が辞退した場合にだけ処理される。移動させる票の総数はM回である。</p>
 <h2>2. 変更される票だけを処理しても、最大値の探索が残る</h2>
 <p>第一希望ごとに第二希望をまとめると、辞退者kの処理はそのグループだけで済む。全グループを1回ずつ処理するので変更の総数はM。</p>
 <p>しかし辞退者ごとにN候補を走査して最大を探すと、まだO(N²)。ここで変更されない候補の最大得票者を再利用できないか考える。</p>
 <p>辞退前の1位をp、2位をqとする。kがpでなければp、pならqが、辞退者を除く元の最大。これを初期の当選者候補にする。</p>
 <p>他の候補の得票は減らない。増えた候補だけが現在の最大を追い越し得る。そこで1票加えるたびに当選者候補との比較を行えば、全候補の再探索が不要になる。最後に増やした票を戻せば、次の辞退者についても同じ初期状態を使える。</p>
 <p><strong>ずるいポイント：辞退者ごとに独立した選挙を作るのではなく、共通の状態からの差分だけを扱う。</strong></p>
+<h3>最大値の再探索も消せないか</h3>
+<p>辞退前の最大得票者がpなら、pが辞退しない限り、票が変わらない候補はpを超えることができない。pが辞退する場合は2位qを基準にすればよい。ここから、必要なのは全候補の順位ではなく、辞退者を除いた時点での最良候補1人と、増えた票の受け取り先であると分かる。</p>
+<p><strong>現在の辞退条件で当選する候補の管理。</strong></p>
+<p>票を1つ加えるたび、受け取り先と現在のbestを比較する。best自身に票が入っても問題ない。比較に得票数だけでなく候補番号も含めることで、同票の場合を処理できる。次の辞退条件は独立した選挙なので、増やした票は必ず戻す。辞退者自身の票を0にする必要はない。最初からbestの候補に含めず、移動先にもならないからである。</p>
 <h2>3. 実装</h2>
 <pre class="language-python"><code class="language-python">N<span class="token punctuation">,</span>M <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 g <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token punctuation">)</span><span class="token punctuation">]</span>
@@ -213,7 +221,7 @@ p<span class="token punctuation">,</span>q <span class="token operator">=</span>
 <p>O(N log N+M)、空間O(N+M)。初期上位2人は線形走査でも取得できる。</p>
 <h2>4. 次の問題への応用</h2>
 <p>複数の独立した仮定を評価する際、全状態を作り直す前に「何が変わるか」「変化しない部分の最良候補は何か」を調べる。関連：<a href="ABC488C_analysis.html">ABC488 C</a>。</p>
-<p>検証：乱数500ケースで辞退者ごとに全票を数え直す愚直解と一致。</p>
+<p>検証：今回の追記では既存の問題概要と具体例を確認。公式問題文の詳細の再取得・実行検証・ジャッジ提出は未実施。</p>
 <style>
 .tbw{overflow-x:auto;margin:1em 0}.tb{border-collapse:collapse;width:100%;min-width:280px;line-height:1.65;font-size:.94em;border-top:2px solid #64748b;border-bottom:2px solid #64748b}.tb th,.tb td{border:0;border-bottom:1px solid rgba(148,163,184,.35);padding:8px 9px;text-align:left;vertical-align:top}.tb thead th{background:rgba(148,163,184,.12);font-weight:700;border-bottom:1px solid #94a3b8}.tb tbody tr:nth-child(even){background:rgba(148,163,184,.08)}.tb tbody tr:last-child td{border-bottom:0}
 </style>
