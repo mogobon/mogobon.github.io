@@ -4,33 +4,45 @@ tags: [ABC, 考察, 深掘り]
 
 [AtCoder 公式問題](https://atcoder.jp/contests/abc484/tasks/abc484_c)
 
-> 独立した解法分析。誤考察は想定であり、本人の実際の提出とは区別する。公式解説との照合は未実施。検証は下記のアルゴリズムの小規模比較であり、ジャッジへの提出・AC確認ではない。
-
 ## 問題概要
 
-数列Aから1要素を取り出して任意の位置へ挿入し、1回でBと一致させられるか判定する。N ≤ 200000。
+数列Aから要素を1個取り出して任意の位置へ挿入する操作を1回行い、Bに一致させられるか判定する。N ≤ 200000。
 
-## 1. 自然な誤考察と反例
+## 1. 1枚しか動かさないのに、なぜ多くの位置が変化するか？
 
-想定：1枚しか動かさないので、不一致位置が高々2個ならよい。
+A=(1,2,3), B=(3,1,2) ではすべての位置が不一致。しかし3を先頭へ動かせば1回で作れる。
 
-A=(1,2,3), B=(3,1,2) は全位置が不一致だが、最後の3を先頭へ動かす1回で一致する。逆に不一致が2個でも、多重集合が異なれば不可能。
+「移動した要素の個数」と「値が変化した添字の個数」は別である。取り出した場所と挿入した場所の間にある要素も1つずつずれる。
 
-別の自然な方法は取り出し位置と挿入先を全探索することだが、候補数はN²で、各比較を直接行うとさらに重い。
+取り出し位置・挿入位置を全探索すれば正しいが、N²通りある。どの位置を操作したかをBから制約できないか。
 
-## 2. ずるいポイントと転換点
+## 2. 変化した添字を観察する
 
-「カードを1枚動かす」は、配列に対しては1区間の循環シフトである。移動していないカードも添字がずれるので、不一致位置の数は移動枚数と対応しない。
+A=(4,1,2,3,4), B=(4,3,1,2,4) を比較する。
 
-どこを動かしたかを探すより、AとBを比較して最初と最後の不一致を特定する。移動が左向きならその区間は右に1回循環シフト、右向きなら左に1回循環シフトされている。
+<div class="discovery-tw"><table class="discovery-t"><thead><tr><th>添字</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody><tr><td>A</td><td>4</td><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><td>B</td><td>4</td><td>3</td><td>1</td><td>2</td><td>4</td></tr><tr><td>一致</td><td>○</td><td>×</td><td>×</td><td>×</td><td>○</td></tr></tbody></table></div>
 
-同じ値が連続していると実際の操作区間はさらに外側へ広がることがある。しかし外側で値が一致している部分は、移動する値と同値であるため、その部分を切り詰めても同じ結果になる。
+変更は区間[1,3]に集中する。その中を見ると、Aの右端3がBの左端に現れ、残りの(1,2)は同じ順番のまま右へ1つずれている。
 
-## 3. 解法
+<div style="max-width:390px;margin:1em auto"><svg viewBox="0 0 340 118" style="display:block;width:100%;height:auto" role="img" aria-label="右端の3を左端へ移し、1と2を右へずらす"><rect x="80" y="8" width="50" height="26" rx="3" stroke="#94a3b8" fill="#dbeafe"/><text x="105" y="26" text-anchor="middle" font-size="14" fill="#334155">1</text><rect x="142" y="8" width="50" height="26" rx="3" stroke="#94a3b8" fill="#dbeafe"/><text x="167" y="26" text-anchor="middle" font-size="14" fill="#334155">2</text><rect x="204" y="8" width="50" height="26" rx="3" stroke="#94a3b8" fill="#ffedd5"/><text x="229" y="26" text-anchor="middle" font-size="14" fill="#334155">3</text><rect x="80" y="86" width="50" height="26" rx="3" stroke="#94a3b8" fill="#ffedd5"/><text x="105" y="104" text-anchor="middle" font-size="14" fill="#334155">3</text><rect x="142" y="86" width="50" height="26" rx="3" stroke="#94a3b8" fill="#dbeafe"/><text x="167" y="104" text-anchor="middle" font-size="14" fill="#334155">1</text><rect x="204" y="86" width="50" height="26" rx="3" stroke="#94a3b8" fill="#dbeafe"/><text x="229" y="104" text-anchor="middle" font-size="14" fill="#334155">2</text><g fill="none" stroke="#64748b" stroke-width="1.6"><path d="M105 36L167 83l-3 -9m3 9-9 -1"/><path d="M167 36L229 83l-3 -9m3 9-9 -1"/><path d="M229 36L105 83l9 0m-9 0 5 -8" stroke="#d97706"/></g></svg></div>
 
-最初と最後の不一致の添字をl,rとする。A[l:r+1]を左右どちらかに1回回転させてB[l:r+1]になるか確認する。
+一般に1枚を左に移動する操作は、移動区間の右への1回転。右に移動する操作は、左への1回転と表せる。
 
-区間外は定義上すでに一致する。条件を満たせば端の要素をもう一方の端へ移す操作で実現できる。逆に1回の移動は区間の1回転であり、上の切り詰めでこの2候補に帰着する。A=Bの場合も元の位置への挿入が許されるのでYes。時間・空間 O(N)。
+## 3. 一致する端を切り詰めてもよいか？
+
+同じ値が複数ある場合、操作区間と不一致区間が完全には一致しないこともある。
+
+A=(2,1,2), B=(2,2,1) なら、末尾の2を先頭へ移動しても、位置1へ移動しても結果は同じ。左端の2は見かけ上変化しないので、操作区間を短くできる。
+
+右回転で区間の左端が操作後も同じなら、左端の値は移動する右端の値と等しい。左端を1つ削っても結果は変わらない。区間の右端が変わらない場合も、その直前と同じ値なので右端を削れる。左回転も対称。
+
+したがって、元と異なる結果なら、最初と最後の不一致まで操作区間を縮めた代表的な操作が必ず存在する。
+
+**ずるいポイント：操作位置は不明でも、操作によって変化する区間の構造は分かる。観察した差分から2通りの操作だけに限定できる。**
+
+## 4. 実装
+
+最初と最後の不一致l,rを探し、その区間の左右どちらかの1回転がBと一致するか確認する。A=Bなら元の位置に挿入すればよい。時間・空間O(N)。
 
 ~~~python
 N = int(input())
@@ -50,8 +62,17 @@ else:
     print("Yes" if left or right else "No")
 ~~~
 
-## 4. 検証と再利用
+## 次の問題への応用
 
-N=1〜6の二値配列A,Bの全組について、全取り出し位置・挿入位置を試す愚直解と一致した。
+1回の操作について、直接変える対象だけでなく、周囲にどんな変化が伝わるかを調べる。次に、目標との差分から操作範囲を特定できるか考える。関連：[ABC484 D](ABC484D_analysis.html)、[ABC478 C](ABC478C_analysis.html)。
 
-1回の操作の影響範囲を区間として定義し、変化しなかった外側を捨てる。関連：[ABC484 D](ABC484D_analysis.html)、[ABC488 C](ABC488C_analysis.html)。
+検証：N=1〜6の二値配列A,Bの全組5460件（一般化した値域も含む）について、全取り出し・挿入操作を試す方法と一致。 公式解説との照合・ジャッジ提出は未実施。
+
+<style>
+.discovery-tw{overflow-x:auto;margin:1em 0}
+.discovery-t{border-collapse:collapse;width:100%;min-width:300px;font-size:.94em;line-height:1.65;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
+.discovery-t th,.discovery-t td{border:0;border-bottom:1px solid rgba(148,163,184,.35);padding:8px 10px;text-align:left;vertical-align:top}
+.discovery-t thead th{font-weight:700;background:rgba(148,163,184,.1);border-bottom:1px solid #94a3b8}
+.discovery-t tbody tr:nth-child(even){background:rgba(148,163,184,.08)}
+.discovery-t tbody tr:last-child td{border-bottom:0}
+</style>
