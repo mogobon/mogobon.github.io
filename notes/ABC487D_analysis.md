@@ -4,31 +4,45 @@ tags: [ABC, 考察, 深掘り]
 
 [AtCoder 公式問題](https://atcoder.jp/contests/abc487/tasks/abc487_d)
 
-> 独立した解法分析。誤考察は想定であり、本人の実際の提出とは区別する。公式解説との照合は未実施。検証は下記のアルゴリズムの小規模比較であり、ジャッジへの提出・AC確認ではない。
-
 ## 問題概要
 
-点集合Sを平行移動して最大2回塗り、黒マス集合をTと一致させる。可能なら移動量を出力する。N,M ≤ 200000。
+点集合Sを最大2回平行移動して塗り、塗られた点の集合をTに一致させる。可能なら移動量を出力する。N,M ≤ 200000。
 
-## 1. 自然な誤考察と反例
+## 1. 2枚のスタンプをどう配置するか
 
-想定：2回押すなら2枚のスタンプでTを重複なく分割する。N個ずつ塗るためM=2Nを必要条件にしたくなる。
+2回塗るのでTを2つに分割し、それぞれSと同じ形か調べたくなる。しかし重ねて塗ってもよい。
 
-しかしS={(1,1),(1,2)}、T={(1,1),(1,2),(1,3)}なら移動量(0,0),(0,1)で作れる。重複する点が1個あるためM=3でもよい。
+例えば1次元に簡単化して、S={0,1}, T={0,1,2}。Sを0だけ移動した集合{0,1}と、1だけ移動した集合{1,2}の和集合がTになる。点1は両方に属する。
 
-<div style="max-width:320px;margin:1em auto"><svg viewBox="0 0 300 95" style="width:100%;height:auto" role="img" aria-label="2枚のスタンプが中央で重なる"><g stroke="#94a3b8" fill="#f1f5f9"><rect x="30" y="24" width="65" height="40"/><rect x="95" y="24" width="65" height="40"/><rect x="160" y="24" width="65" height="40"/></g><rect x="30" y="24" width="130" height="40" fill="#2563eb" opacity=".25"/><rect x="95" y="24" width="130" height="40" fill="#059669" opacity=".35"/><rect x="30" y="24" width="130" height="40" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="95" y="24" width="130" height="40" fill="none" stroke="#059669" stroke-width="2"/><text x="127" y="83" text-anchor="middle" font-size="12">中央を重複して塗る</text></svg></div>
+Tを分割する方法を考えると候補が多い。では、スタンプを置く位置を決める根拠は何か。
 
-## 2. ずるいポイントと転換点
+## 2. まず一次元の両端を見てみる
 
-無限平面の2つの移動量は自由に見える。Tのどの点とSのどの点を対応させるか考えると組合せが膨大になる。
+S={0,1,3}, T={0,1,3,4,6} とする。Tの最小値0は少なくともどちらかのスタンプで塗る必要がある。
 
-そこで点を辞書式順序で並べる。平行移動しても大小関係は保存される。Tの最小点を覆うスタンプの最小点は必ずTの最小点に一致する。もしそれより小さい点があればTの外を塗ってしまう。最大点についても同様。
+<div class="discovery-tw"><table class="discovery-t"><thead><tr><th>Tの0に重ねるSの点</th><th>移動量</th><th>塗られる点</th><th>可否</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0,1,3</td><td>候補</td></tr><tr><td>1</td><td>-1</td><td>−1,0,2</td><td>Tの外</td></tr><tr><td>3</td><td>-3</td><td>−3,−2,0</td><td>Tの外</td></tr></tbody></table></div>
 
-2枚が別々に両端を担当すれば2つの移動量は一意に決まる。同じ1枚が両端を担当する場合、もう1枚が存在すれば、その辞書式最小点がそれ以上、最大点がそれ以下になる必要がある。平行移動量の辞書式大小から、両条件を満たすには同じ移動量しかない。
+Tの最小点はSの最小点としか合わせられない。最大点6についてもSの最大点3としか合わせられないため、もう一つの移動量は3。
 
-## 3. 解法
+<div style="max-width:420px;margin:1em auto"><svg viewBox="0 0 340 105" style="display:block;width:100%;height:auto" role="img" aria-label="2つのスタンプの配置を左右端から決める"><rect x="18" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="36" y="55" text-anchor="middle" font-size="12" fill="#334155">0</text><rect x="61" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="79" y="55" text-anchor="middle" font-size="12" fill="#334155">1</text><rect x="104" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="none"/><text x="122" y="55" text-anchor="middle" font-size="12" fill="#334155">2</text><rect x="147" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="165" y="55" text-anchor="middle" font-size="12" fill="#334155">3</text><rect x="190" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="208" y="55" text-anchor="middle" font-size="12" fill="#334155">4</text><rect x="233" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="none"/><text x="251" y="55" text-anchor="middle" font-size="12" fill="#334155">5</text><rect x="276" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="294" y="55" text-anchor="middle" font-size="12" fill="#334155">6</text><rect x="18" y="35" width="36" height="32" rx="3" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="61" y="35" width="36" height="32" rx="3" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="147" y="35" width="36" height="32" rx="3" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="150" y="38" width="30" height="26" rx="3" fill="none" stroke="#059669" stroke-width="2"/><rect x="193" y="38" width="30" height="26" rx="3" fill="none" stroke="#059669" stroke-width="2"/><rect x="279" y="38" width="30" height="26" rx="3" fill="none" stroke="#059669" stroke-width="2"/><text x="18" y="19" font-size="12" fill="#2563eb">最小点を合わせる</text><text x="312" y="91" text-anchor="end" font-size="12" fill="#059669">最大点を合わせる</text></svg></div>
 
-min(T)-min(S) と max(T)-max(S) の2候補で作った集合の和がTに等しいか調べる。等しければ2回の操作を出力（同じ移動量を2回使ってもよい）。期待時間・空間 O(N+M)。
+この例では、配置候補を探索する前に、両端から2つの配置が決まった。
+
+## 3. 二次元で何を最小・最大とするか？
+
+行だけを見ると同じ行に複数の点があり、どの点を合わせるべきか決まらない。そこで行が等しい場合は列を比較する辞書式順序を使う。
+
+平行移動では、どの2点に同じ移動量を足しても辞書式大小は変わらない。一次元と同じように、Tの最小点を覆うスタンプはSの最小点をそこへ合わせるしかない。最大点も同様である。
+
+片方のスタンプが両端を担当する場合も考える。その移動量aに対し、別の移動量bが辞書式でaより小さければ最小点がTからはみ出し、大きければ最大点がはみ出す。したがってb=aしか許されない。
+
+よって2つの移動量は常に min(T)−min(S), max(T)−max(S) でよい。
+
+**ずるいポイント：二次元に広がる無限の配置候補が、順序を一つ定義するだけで2候補に限定される。**
+
+## 4. 実装
+
+2つの平行移動で作る集合の和がTと一致するか確認する。同じ移動量を2回使うことも許される。期待時間・空間O(N+M)。
 
 ~~~python
 N,M = map(int,input().split())
@@ -47,8 +61,17 @@ else:
     print(-1)
 ~~~
 
-## 4. 検証と再利用
+## 次の問題への応用
 
-2×2盤面の非空部分集合15個ずつをS,Tに選ぶ225組について、Sの最小点をTの全点へ合わせる候補の全ペアを試す愚直解と一致した。
+配置の自由度が大きい場合、操作によって順序が保存される量を探し、必ず覆わなければならない極値から選択肢を制約する。関連：[ABC488 C](ABC488C_analysis.html)。
 
-平行移動の自由度が大きいときは、順序が保存される極値を探す。関連：[ABC488 C](ABC488C_analysis.html)。
+検証：2×2盤面の非空部分集合15個ずつをS,Tに選ぶ225件で、最小点をTの全点へ合わせる候補の全ペアを試す愚直解と一致。 公式解説との照合・ジャッジ提出は未実施。
+
+<style>
+.discovery-tw{overflow-x:auto;margin:1em 0}
+.discovery-t{border-collapse:collapse;width:100%;min-width:300px;font-size:.94em;line-height:1.65;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
+.discovery-t th,.discovery-t td{border:0;border-bottom:1px solid rgba(148,163,184,.35);padding:8px 10px;text-align:left;vertical-align:top}
+.discovery-t thead th{font-weight:700;background:rgba(148,163,184,.1);border-bottom:1px solid #94a3b8}
+.discovery-t tbody tr:nth-child(even){background:rgba(148,163,184,.08)}
+.discovery-t tbody tr:last-child td{border-bottom:0}
+</style>
