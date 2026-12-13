@@ -18,6 +18,14 @@ tags: [ABC, 考察, 深掘り]
 
 「移動回数」ではなく「有料辺を使った回数」を距離としたい。無料と有料の操作を別々の複雑な状態にする必要はなく、各辺の重みに0と1を割り当てれば表現できる。
 
+### まず最短距離の意味を決める
+
+**出発点から各頂点へ到達するまでの、最小燃料消費量の管理。**
+
+目的地だけを管理しても、その手前の頂点にいくらで到達できるかが分からない。各頂点について最小燃料を保持し、辺を1本進むときに必要な燃料だけを足して更新する。この要求なら、まず重み付き最短経路の一般的な解法であるDijkstra法が使える。
+
+しかし重みが0と1の2種類だけであることから、優先度付きキューをさらに簡単にできる可能性がある。ここでは、先に0-1 BFSという名前を思い出す必要はない。処理待ちの頂点を距離の小さい順に取得したい、という要求から考える。
+
 ## 2. BFSの順序をどう変えるか
 
 燃料0で到達した頂点uから、無料辺を1本使うと燃料0のまま。有料辺を1本使うと燃料1になる。
@@ -29,6 +37,18 @@ tags: [ABC, 考察, 深掘り]
 一度発見したことと、最小距離が確定したことは別。より小さい距離で到達できたときは更新する。古い距離の候補は取り出した際に捨てる。
 
 **ずるいポイント：BFSを使うかどうかは操作回数ではなく、最小化する量と辺の重みで決まる。**
+
+### 待ち行列の前後に追加する理由
+
+<div id="deep-481d" style="border:1px solid #94a3b8;border-radius:10px;padding:12px;margin:1em 0">
+<strong>辺 1→2, 1→4, 2→3, 3→4</strong><p data-step aria-live="polite"></p>
+<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:.95em"><thead><tr><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">処理中</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">次の待ち行列（頂点,燃料）</th></tr></thead><tbody data-rows></tbody></table></div>
+<p data-note aria-live="polite"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-prev style="padding:8px">← 戻る</button><button type="button" data-next style="padding:8px">次へ →</button><button type="button" data-reset style="padding:8px">最初から</button></div></div>
+<script>
+(function(){const e=document.getElementById("deep-481d"),q=s=>e.querySelector(s),frames=[["出発",[[1,"(1,0)"]],"距離0から開始。"],["1の辺を処理",[[1,"(2,0), (4,1)"]],"無料の2を先頭、有料の4を末尾へ。"],["2の辺を処理",[[2,"(3,0), (4,1)"]],"後から発見した距離0を先に処理する。"],["3の辺を処理",[[3,"(4,0), (4,1)"]],"4の暫定距離を1から0に更新。"],["4を確定",[[4,"(4,1)"]],"最小燃料0。古い(4,1)は捨てる。"]];let i=0;function render(){const f=frames[i];q("[data-step]").textContent=(i+1)+" / "+frames.length+"　"+f[0];q("[data-rows]").replaceChildren(...f[1].map((row,k)=>{const tr=document.createElement("tr");if(k%2)tr.style.background="rgba(148,163,184,.10)";for(const v of row){const td=document.createElement("td");td.textContent=v;td.style.padding="7px 6px";td.style.borderBottom="1px solid rgba(148,163,184,.3)";tr.append(td);}return tr;}));q("[data-note]").textContent=f[2];q("[data-prev]").disabled=i===0;q("[data-next]").disabled=i===frames.length-1;}q("[data-prev]").onclick=()=>{i--;render();};q("[data-next]").onclick=()=>{i++;render();};q("[data-reset]").onclick=()=>{i=0;render();};render();})();
+</script>
+
+普通のBFSのように「最初に訪問したとき確定」とすると4の答えが1になってしまう。重み0の辺があるため、訪問済みかどうかではなく、現在の最小燃料より小さく更新できるかを判定する必要がある。古い候補を捨てる判定は、同じ頂点を古い距離で再処理するのを防ぐ。
 
 ## 3. 実装
 
@@ -68,6 +88,6 @@ O(N+M)時間・空間。距離順に確定した頂点から各辺を調べる�
 
 無料操作と有料操作があるとき、最短経路の距離を「操作の数」から「支払ったコスト」に定義し直す。関連：[ABC486 E 振り返り](ABC486E_reflection.html)。
 
-検証：乱数500グラフでDijkstra法の距離と一致。
+検証：今回の追記では公式問題文・条件と例を確認。旧稿の実行検証は再実行していない。ジャッジ提出は未実施。
 
 公式解説との照合・ジャッジ提出は未実施。
