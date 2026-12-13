@@ -185,12 +185,19 @@
 <p>そこで、他の人がボタンを押す時刻の間だけに注目する。例としてK=4、他の人が時刻0と10に押す場合を考える。</p>
 <div style="max-width:440px;margin:1em auto"><svg viewBox="0 0 340 100" style="width:100%;height:auto" role="img" aria-label="0から10まで4秒ずつつなぎ2回追加する"><path d="M20 52H320" stroke="#94a3b8"/><g stroke-width="8" stroke-linecap="round"><path d="M20 30H140" stroke="#2563eb"/><path d="M140 30H260 M260 30H320" stroke="#059669"/></g><g fill="#334155" font-size="12" text-anchor="middle"><text x="20" y="68">0</text><text x="140" y="68">4</text><text x="260" y="68">8</text><text x="320" y="68">10</text><text x="80" y="18">他の人</text><text x="225" y="18">追加2回</text></g></svg></div>
 <p>0から10までをK以下の間隔で分割する。追加2回なら0,4,8,10とつながる。追加1回では2区間しか作れないので、最大でも8秒しかつながらない。</p>
+<h3>次の押下までの間隔だけを考える理由</h3>
+<p>時刻0で既にボタンが押されているとして、次の他人の押下が時刻10なら、その途中のどこで何回押すかだけが問題になる。10以降のことを考えて早く押したとしても、10で最後の押下時刻が必ず更新される。従って、10以前の追加操作の影響を10以降まで保持する必要はない。</p>
+<p><strong>連続する必須押下時刻の間を埋めるための、追加操作回数の取得。</strong></p>
+<p>必要な情報は押下間隔dと継続時間Kだけ。個々の押下時刻を実際に列挙する必要も、秒ごとの状態を管理する必要もない。</p>
 <h2>2. 区間の長さから回数を求める</h2>
 <p>両端の押下時刻の差をdとする。追加m回ならm+1個の間隔ができるので、必要条件は d≤(m+1)K。逆にK秒ごとに押せばこの条件を満たす最小mを達成できる。</p>
 <p>従って追加回数は max(0,ceil(d/K)-1)。整数の正のdに対してこれは (d-1)//K になる。</p>
 <p>ここで端点を整理する。時刻0には必ず誰かが押さなければならない。0の押下がなければ自分の1回を加える。一方、Tでは押す必要はない。お湯がTまで続けばよい。Tを仮想的な右端として同じ区間の式を使える。</p>
 <p>他の人が押す時刻をまたぐ区間の工夫は不要。必ずそこでお湯の有効期限が更新されるからである。</p>
 <p><strong>ずるいポイント：操作を最小化するのに、操作の時刻を逐次決める必要がない。</strong> 必須イベントの間隔ごとに必要回数を直接数える。</p>
+<h3>等号の境界を確認する</h3>
+<p>K=4で、押下の間隔dを3,4,5,8,9と変えると、追加回数は0,0,1,1,2となる。d=4ではちょうどお湯が止まる時刻に他人が押すため、自分は押さなくてよい。d=8では中央の4に1回押せばよい。d//Kとすると、4や8などKの倍数で1回多く数えてしまう。</p>
+<p>端点Tは実際の押下時刻である必要はない。Tちょうどまでお湯が出ていればよいので、計算上だけ最後の区切りとして加える。時刻0に他人の押下がないときだけ、自分の最初の1回を別に加える。</p>
 <h2>3. 実装</h2>
 <pre class="language-python"><code class="language-python">N<span class="token punctuation">,</span>K<span class="token punctuation">,</span>T <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 A <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span><span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
@@ -203,7 +210,7 @@ B <span class="token operator">=</span> <span class="token builtin">sorted</span
 <p>O(N log N)時間、O(N)空間。T以後の押下は不要。</p>
 <h2>4. 次の問題への応用</h2>
 <p>シミュレーション回数が大きいとき、状態が同じ規則で進む区間を見つけ、区間の長さから操作回数を求める。関連：<a href="ABC488C_analysis.html">ABC488 C</a>。</p>
-<p>検証：T=1〜7、K=1〜4、[0,T]の非空の押下時刻集合すべてで、追加時刻を全列挙する整数時刻の愚直解と一致。下限と構成は連続時刻にも成立する。</p>
+<p>検証：今回の追記では公式問題文・条件と例を確認。旧稿の実行検証は再実行していない。ジャッジ提出は未実施。</p>
 <p>公式解説との照合・ジャッジ提出は未実施。</p>
 
     <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
