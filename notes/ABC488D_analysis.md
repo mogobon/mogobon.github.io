@@ -28,6 +28,21 @@ P=(2,3,2,1) を実際に動かしてみる。
 
 **一度成立したペアは消滅しない。** 同室ペア数は0→1→2→2→2と単調に増える。ここから、各時刻のペアを記録せず最後の時刻だけ見ればよいのではないか、と考えられる。
 
+### 同室の集合を時刻ごとに保存する必要はあるか
+
+時刻tで同室のペア集合をE(t)とする。例のE(1)には(1,3)、E(2)には(1,3),(2,4)が入る。E(t)が包含関係で増加するなら、過去に成立したペアの和集合は最後のE(t)と等しくなる。ただし、単調に増えるというだけでは有限のどの時刻で止まるか分からない。次の考察では停止時刻の上限を求める。
+
+<div id="deep-488d" style="border:1px solid #94a3b8;border-radius:10px;padding:12px;margin:1em 0">
+<strong>移動と同室の関係</strong>
+<p data-step aria-live="polite"></p>
+<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:.95em"><thead><tr><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">人</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">1</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">2</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">3</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">4</th></tr></thead><tbody data-rows></tbody></table></div>
+<p data-note aria-live="polite"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-prev style="padding:8px">← 戻る</button><button type="button" data-next style="padding:8px">次へ →</button><button type="button" data-reset style="padding:8px">最初から</button></div>
+</div>
+<script>
+(function(){const e=document.getElementById("deep-488d"),q=s=>e.querySelector(s),frames=[["時刻 0",[["部屋",1,2,3,4]],"成立ペア数 0。同室になった人は以降も同室。"],["時刻 1",[["部屋",2,3,2,1]],"成立ペア数 1。同室になった人は以降も同室。"],["時刻 2",[["部屋",3,2,3,2]],"成立ペア数 2。同室になった人は以降も同室。"],["時刻 3",[["部屋",2,3,2,3]],"成立ペア数 2。同室になった人は以降も同室。"],["時刻 4",[["部屋",3,2,3,2]],"成立ペア数 2。同室になった人は以降も同室。"]];let i=0;function render(){const f=frames[i];q("[data-step]").textContent=(i+1)+" / "+frames.length+"　"+f[0];q("[data-rows]").replaceChildren(...f[1].map((row,k)=>{const tr=document.createElement("tr");if(k%2)tr.style.background="rgba(148,163,184,.10)";for(const v of row){const td=document.createElement("td");td.textContent=v;td.style.padding="7px 6px";td.style.borderBottom="1px solid rgba(148,163,184,.3)";tr.append(td);}return tr;}));q("[data-note]").textContent=f[2];q("[data-prev]").disabled=i===0;q("[data-next]").disabled=i===frames.length-1;}q("[data-prev]").onclick=()=>{i--;render();};q("[data-next]").onclick=()=>{i++;render();};q("[data-reset]").onclick=()=>{i=0;render();};render();})();
+</script>
+
 ## 3. 新しい合流が起きなくなる時刻はいつか？
 
 例では時刻2に全員が部屋2,3の閉路上にいる。閉路では各頂点の移動先は別々なので、異なる部屋にいた人同士が新たに合流することはない。
@@ -37,6 +52,14 @@ P=(2,3,2,1) を実際に動かしてみる。
 よってN回以上移動した後の部屋が同じ人を数えればよい。部屋にc人いれば成立するペアはc(c−1)/2個。
 
 **ずるいポイント：「いつか」を調べる問題なのに、時刻を全探索する必要がない。一度成立したら保持されることと、増加が止まる時刻の上限が鍵。**
+
+### 最後に必要な情報を定義する
+
+**十分な回数移動した後の、各人の部屋の管理。**
+
+途中の同室ペアや、何回目に出会ったかは答えに使わない。例の時刻4では部屋2と3に2人ずついるので、2組。時刻3でも部屋番号は逆になるが、人数とペア数は同じである。閉路上で移動先が一意かつ異なることから、この関係は以降も保たれる。
+
+必要な取得操作は、全ての開始位置から同じ大きな回数だけ移動した結果を求めること。全員について同時に1ステップ進むのではなく、移動先の対応そのものを合成して、進む回数を増やせないか考える。
 
 ## 4. N回の移動を高速化する
 
@@ -59,7 +82,7 @@ print(sum(c*(c-1)//2 for c in Counter(f).values()))
 
 時間に関する存在条件を見たら、一度成立した性質が失われるか、変化が止まる時刻を上から評価できるかを考える。関連：[ABC486 E](ABC486E_reflection.html)。
 
-検証：N=2〜5の全写像3412件について、全ペアをN回直接移動する愚直解と倍々合成が一致。 公式解説との照合・ジャッジ提出は未実施。
+検証：今回の追記では公式問題文・条件と例を確認。旧稿の実行検証は再実行していない。ジャッジ提出は未実施。
 
 <style>
 .discovery-tw{overflow-x:auto;margin:1em 0}
