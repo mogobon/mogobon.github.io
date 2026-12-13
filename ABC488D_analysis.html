@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>488C — Swap to Gather 2 深掘り</title>
+    <title>ABC488D — Moving Rooms 深掘り</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prism-themes@1.9.0/themes/prism-vsc-dark-plus.css">
     <!--<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">-->
@@ -176,33 +176,34 @@
 </script>
   
   <div class="note">
-    <h1>488C — Swap to Gather 2 深掘り</h1>
-<p><a href="https://atcoder.jp/contests/abcC/tasks/abcC_c">AtCoder 公式問題</a></p>
+    <h1>ABC488D — Moving Rooms 深掘り</h1>
+<p><a href="https://atcoder.jp/contests/abc488/tasks/abc488_d">AtCoder 公式問題</a></p>
 <blockquote>
 <p>独立した解法分析。誤考察は想定であり、本人の実際の提出とは区別する。公式解説との照合は未実施。検証は下記のアルゴリズムの小規模比較であり、ジャッジへの提出・AC確認ではない。</p>
 </blockquote>
 <h2>問題概要</h2>
-<p>任意の2文字を交換し、1を連続させる最小回数を求める。N ≤ 500000。</p>
+<p>N人が各部屋から指定先へ同時に移動する。いつか同じ部屋になる人のペア数を求める。N ≤ 200000。</p>
 <h2>1. 自然な誤考察と反例</h2>
-<p>想定：1の最長連続部分を残し、そこへ他の1を集める。RLEで塊を取り出すのは自然だが、1010100011 では1の総数は5。右端の11を含む長さ5の区間には1が2個しかないので3回必要。左端の10101なら2回で済む。</p>
-<p>また11011では既存の塊の一部分だけを残す最終形11110が1回で作れる。塊単位の評価ではこの可能性を落としやすい。</p>
+<p>想定：移動先を辺としてUnion-Findで連結成分を作り、成分内の全ペアを数える。いつか同じ閉路へ入るためもっともらしい。</p>
+<p>しかしP=(2,1)では2人は毎回部屋を交換するだけで一度も出会わない。連結成分は1個だが答えは0。</p>
+<div style="margin:1em auto;max-width:360px"><svg viewBox="0 0 320 105" style="width:100%;height:auto" role="img" aria-label="2人が位置を交換し続ける"><g fill="#dbeafe" stroke="#2563eb"><circle cx="60" cy="45" r="22"/><circle cx="260" cy="45" r="22"/></g><g text-anchor="middle" fill="#334155" font-size="15"><text x="60" y="50">1</text><text x="260" y="50">2</text></g><path d="M85 35 Q160 0 235 35 l-9 -1 m9 1 -5 -8 M235 55 Q160 90 85 55 l9 1 m-9 -1 5 8" stroke="#64748b" fill="none" stroke-width="2"/><text x="160" y="100" text-anchor="middle" font-size="12">同じ閉路でも同時刻には一致しない</text></svg></div>
 <h2>2. ずるいポイントと転換点</h2>
-<p>「1の塊を作る」は、操作前の塊を保存するという意味ではない。管理変数 L1, R1 などが増え始めたら、そもそも塊が答えの単位なのか疑う。</p>
-<p>交換相手を変えても距離による費用差はない。1を集めるという目的を、長さKの区間を1で埋めるという目的に言い換える。Kは1の総数であり不変。区間の右端は左端+Kで決まり、探索変数は1個になる。</p>
+<p>必要なのは同じ頂点に「いつか各自が」到達することではなく、同時刻の一致。一方、一度合流した人はその後ずっと同じ場所へ移る。</p>
+<p>全ペアの合流時刻を調べる代わりに、十分後の共通時刻を一つ固定できないか考える。N回移動すれば全員が閉路上にいる。閉路上の移動は単射なので、その時点で異なる人が後から合流することはない。</p>
 <h2>3. 解法</h2>
-<p>区間内に既にc個の1があれば、区間内の0と区間外の1はともにK-c個。1回の操作で不足を高々1個減らし、両者を1対1で交換すれば下限を達成する。累積和で各区間のcを計算する。時間・空間 O(N)。</p>
-<pre class="language-python"><code class="language-python">N <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
-S <span class="token operator">=</span> <span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-K <span class="token operator">=</span> S<span class="token punctuation">.</span>count<span class="token punctuation">(</span><span class="token string">"1"</span><span class="token punctuation">)</span>
-acc <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">*</span><span class="token punctuation">(</span>N<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">)</span>
-<span class="token keyword">for</span> i<span class="token punctuation">,</span> x <span class="token keyword">in</span> <span class="token builtin">enumerate</span><span class="token punctuation">(</span>S<span class="token punctuation">)</span><span class="token punctuation">:</span>
-    acc<span class="token punctuation">[</span>i<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">=</span> acc<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token operator">+</span> <span class="token punctuation">(</span>x <span class="token operator">==</span> <span class="token string">"1"</span><span class="token punctuation">)</span>
-<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token builtin">min</span><span class="token punctuation">(</span>K<span class="token operator">-</span>acc<span class="token punctuation">[</span>l<span class="token operator">+</span>K<span class="token punctuation">]</span><span class="token operator">+</span>acc<span class="token punctuation">[</span>l<span class="token punctuation">]</span> <span class="token keyword">for</span> l <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token operator">-</span>K<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<p>f=Pとして、2倍ずつ合成する。全頂点に対し f(f(i)) を計算すれば移動回数が2倍になる。2の冪がN以上になった時点の行き先ごとに人数cを集計し、c(c-1)/2を加算。時間 O(N log N)、空間 O(N)。</p>
+<pre class="language-python"><code class="language-python"><span class="token keyword">from</span> collections <span class="token keyword">import</span> Counter
+N <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+f <span class="token operator">=</span> <span class="token punctuation">[</span>x<span class="token operator">-</span><span class="token number">1</span> <span class="token keyword">for</span> x <span class="token keyword">in</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+t <span class="token operator">=</span> <span class="token number">1</span>
+<span class="token keyword">while</span> t <span class="token operator">&lt;</span> N<span class="token punctuation">:</span>
+    f <span class="token operator">=</span> <span class="token punctuation">[</span>f<span class="token punctuation">[</span>x<span class="token punctuation">]</span> <span class="token keyword">for</span> x <span class="token keyword">in</span> f<span class="token punctuation">]</span>
+    t <span class="token operator">*=</span> <span class="token number">2</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token builtin">sum</span><span class="token punctuation">(</span>c<span class="token operator">*</span><span class="token punctuation">(</span>c<span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token operator">//</span><span class="token number">2</span> <span class="token keyword">for</span> c <span class="token keyword">in</span> Counter<span class="token punctuation">(</span>f<span class="token punctuation">)</span><span class="token punctuation">.</span>values<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre>
 <h2>4. 検証と再利用</h2>
-<p>長さ2〜6の全二進文字列（1を含む）について、交換を辺とする状態グラフのBFSで得た最短回数と区間評価式が一致した。</p>
-<p>自明な性質は発見の難しさではなく、探索変数を減らせるかで評価する。操作前の構造に固執せず、目的を満たす状態を独立に定義する。</p>
-<p>関連：<a href="ABC488C_reflection.html">本番の振り返り・操作可能な図</a>、<a href="ABC484C_analysis.html">ABC484 C</a>。</p>
+<p>N=2〜5の全写像について、全ペアをN回直接移動する愚直解と倍々合成による集計が一致した。</p>
+<p>「いつか成立する」が一度成立すると永久に成立する性質なら、全時刻を探索せず、十分後の一時点に帰着できないか考える。関連：<a href="ABC486E_reflection.html">ABC486 E 振り返り</a>。</p>
 
     <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
   </div>
