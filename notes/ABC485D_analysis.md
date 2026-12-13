@@ -4,33 +4,47 @@ tags: [ABC, 考察, 深掘り]
 
 [AtCoder 公式問題](https://atcoder.jp/contests/abc485/tasks/abc485_d)
 
-> 独立した解法分析。誤考察は想定であり、本人の実際の提出とは区別する。公式解説との照合は未実施。検証は下記のアルゴリズムの小規模比較であり、ジャッジへの提出・AC確認ではない。
-
 ## 問題概要
 
-A,B,Cからなる文字列を3つの非空区間に分割し、各区間が3種類すべてを含む区切り方の個数を求める。N ≤ 300000。
+A,B,Cからなる文字列を3つの非空部分文字列に分割し、各部分が3種類の文字をすべて含む区切り方の数を求める。N ≤ 300000。
 
-## 1. 自然な誤考察と反例
+## 1. A,B,Cが揃った瞬間に切るのは存在判定にはよいが、数え上げには足りない
 
-想定：左からA,B,Cが揃った瞬間に切ればよい。これは条件を満たす分割の存在判定には役立つが、全分割を数えるには不十分。
+S=ABCABCABCABCを考える。左から最短で3文字ずつ切ると ABC | ABC | ABCABC となる。しかし、ABCA | BCAB | CABC も有効である。
 
-S=ABCABCABCABCでは、例えば区切りを3,6にしても、4,8にしても、6,9にしても条件を満たす。すべての長さ3以上の部分文字列に3種類が含まれるので、各区間の長さを3+x,3+y,3+zとすると x+y+z=3。答えは10通り。
+必要なのは1通りの分割を見つけることではなく、可能な区切りの個数をすべて数えること。区切りを2つ選ぶので、まず半開区間 [0,i), [i,j), [j,N) と表してみる。
 
-## 2. ずるいポイントと転換点
+## 2. 片方を固定すると、もう片方はどう動くか？
 
-「2箇所で区切る」から2変数の全探索を考えたくなるが、1箇所を固定した後のもう一方の有効範囲には単調性がある。
+i=4に固定する。左区間ABCAは既に条件を満たす。
 
-0-indexedで区間を [0,i), [i,j), [j,N) とする。iを固定すると、中央区間はjを大きくするほど文字を失わない。右区間はjを大きくするほど文字を失う。したがって、両条件を満たすjは連続した整数区間になる。
+<div class="discovery-tw"><table class="discovery-t"><thead><tr><th>j</th><th>中央区間</th><th>右区間</th><th>有効</th></tr></thead><tbody><tr><td>6</td><td>BC</td><td>ABCABC</td><td>×</td></tr><tr><td>7</td><td>BCA</td><td>BCABC</td><td>○</td></tr><tr><td>8</td><td>BCAB</td><td>CABC</td><td>○</td></tr><tr><td>9</td><td>BCABC</td><td>ABC</td><td>○</td></tr><tr><td>10</td><td>BCABCA</td><td>BC</td><td>×</td></tr></tbody></table></div>
 
-## 3. 解法
+jを大きくすると中央区間は長くなり、一度3種類を含んだらその性質を失わない。一方、右区間は短くなるので、一度3種類を含まなくなれば復活しない。
 
-各文字の最初の出現位置の最大値+1をlo、最後の出現位置の最小値をhiとする。左区間の条件は i≥lo、右区間は j≤hi。
+この2条件を同時に満たすjは連続する整数区間になる。すべてのjを確認しなくても両端さえ求めれば個数が分かる。
 
-i以降の各文字の最初の出現位置を管理し、その最大値をmとすると中央区間には j≥m+1 が必要。よって有効なjは [m+1,hi] の整数で、個数は max(0,hi-m)。
+## 3. 境界の値をどう取得するか？
 
-<div style="max-width:420px;margin:1em auto"><svg viewBox="0 0 350 90" style="width:100%;height:auto" role="img" aria-label="固定したiから中央を満たす下限と右を満たす上限"><path d="M20 43H330" stroke="#94a3b8" stroke-width="2"/><path d="M145 43H263" stroke="#059669" stroke-width="8" stroke-linecap="round"/><g stroke="#475569" stroke-width="1.5"><path d="M70 30V58 M145 30V58 M263 30V58"/></g><g font-size="12" fill="#334155" text-anchor="middle"><text x="70" y="20">i</text><text x="145" y="20">m+1</text><text x="263" y="20">hi</text><text x="203" y="78" fill="#047857">有効なjの範囲</text></g></svg></div>
+iを固定したとき、中央区間に最初に現れるA,B,Cの位置をp_A,p_B,p_Cとする。最も遅く現れる文字まで含める必要がある。0-indexedでm=max(p_A,p_B,p_C)とすると、中央の条件はj≥m+1。
 
-右からiを走査すれば、各文字の次の出現位置を3要素の配列で更新できる。時間 O(N)、入力以外の空間 O(1)。
+右区間は、各文字の最後の出現位置をすべて含む必要がある。最後の出現位置の最小値をhiとすると、右の条件はj≤hi。
+
+したがって、jの有効範囲は閉区間[m+1,hi]であり、個数はmax(0,hi−m)。
+
+<div class="discovery-tw"><table class="discovery-t"><thead><tr><th>i</th><th>最小j</th><th>最大j</th><th>個数</th></tr></thead><tbody><tr><td>3</td><td>6</td><td>9</td><td>4</td></tr><tr><td>4</td><td>7</td><td>9</td><td>3</td></tr><tr><td>5</td><td>8</td><td>9</td><td>2</td></tr><tr><td>6</td><td>9</td><td>9</td><td>1</td></tr><tr><td>7</td><td>10</td><td>9</td><td>0</td></tr></tbody></table></div>
+
+この例の答えは4+3+2+1=10。
+
+左区間にも条件がある。各文字の最初の出現位置の最大値+1をloとすればi≥loである。文字が1種類でも存在しなければ答えは0。
+
+## 4. 全iについて中央区間の境界を求める
+
+iを右から左へ1つずつ動かす。新しく中央区間の候補に入る文字はS[i]だけ。各文字の次の出現位置を3要素の配列で管理すれば、1回O(1)でmが求まる。
+
+**ずるいポイント：2つの区切りを選ぶ問題なのに、片方を固定した後の選択肢を列挙する必要がない。条件の単調性から選択肢の集合が閉区間になる。**
+
+時間O(N)、入力以外の空間O(1)。
 
 ~~~python
 N = int(input())
@@ -51,8 +65,17 @@ else:
     print(ans)
 ~~~
 
-## 4. 検証と再利用
+## 次の問題への応用
 
-長さ3〜9の全ABC文字列について、2箇所の切断位置を全列挙する愚直解と一致した。
+区間の数え上げでは、一方の境界を固定し、他方が条件を満たす最小値・最大値を定義する。その後で個数を式にする。関連：[ABC480 D](ABC480D_analysis.html)。
 
-区間の存在判定と数え上げを区別する。一方を固定したとき、残りの変数が条件を満たす範囲を閉区間として定義する。関連：[ABC488 C](ABC488C_analysis.html)。
+検証：長さ3〜9の全ABC文字列29511件について、2つの区切りを全列挙する愚直解と一致。 公式解説との照合・ジャッジ提出は未実施。
+
+<style>
+.discovery-tw{overflow-x:auto;margin:1em 0}
+.discovery-t{border-collapse:collapse;width:100%;min-width:300px;font-size:.94em;line-height:1.65;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
+.discovery-t th,.discovery-t td{border:0;border-bottom:1px solid rgba(148,163,184,.35);padding:8px 10px;text-align:left;vertical-align:top}
+.discovery-t thead th{font-weight:700;background:rgba(148,163,184,.1);border-bottom:1px solid #94a3b8}
+.discovery-t tbody tr:nth-child(even){background:rgba(148,163,184,.08)}
+.discovery-t tbody tr:last-child td{border-bottom:0}
+</style>
