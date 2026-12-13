@@ -78,7 +78,7 @@ Y -1 1
 ~~~
 
 <div class="tp-lab" id="tp-storm"><strong id="tp-storm-title"></strong>
-<svg id="tp-storm-svg" viewBox="0 0 340 310" role="img" aria-label="長方形の分割と平行移動"></svg>
+<svg id="tp-storm-svg" viewBox="0 0 340 330" role="img" aria-label="長方形の分割と平行移動"></svg>
 <div class="tp-scroll"><table class="tp-table"><thead><tr><th>長方形</th><th>(l, r, u, d)</th><th>面積</th></tr></thead><tbody id="tp-storm-rows"></tbody></table></div>
 <p id="tp-storm-msg" class="tp-msg" aria-live="polite"></p>
 <div class="tp-actions"><button id="tp-storm-prev" type="button">← 戻る</button><button id="tp-storm-next" type="button">次へ →</button><button id="tp-storm-reset" type="button">最初から</button></div></div>
@@ -141,7 +141,7 @@ $$
 
 サンプル1の最終状態から、長方形のペアを順に取り出し、隣接していればmergeする。最後に面積を集計する。
 
-<div class="tp-lab"><strong id="tp-pair-title"></strong><svg id="tp-pair-svg" viewBox="0 0 340 310" role="img" aria-label="最終長方形と比較対象"></svg><p id="tp-pair-msg" class="tp-msg" aria-live="polite"></p><p id="tp-pair-groups" style="font-size:.9em"></p><div class="tp-actions"><button id="tp-pair-prev" type="button">← 戻る</button><button id="tp-pair-next" type="button">次へ →</button><button id="tp-pair-reset" type="button">最初から</button></div></div>
+<div class="tp-lab"><strong id="tp-pair-title"></strong><svg id="tp-pair-svg" viewBox="0 0 340 330" role="img" aria-label="最終長方形と比較対象"></svg><p id="tp-pair-msg" class="tp-msg" aria-live="polite"></p><p id="tp-pair-groups" style="font-size:.9em"></p><div class="tp-actions"><button id="tp-pair-prev" type="button">← 戻る</button><button id="tp-pair-next" type="button">次へ →</button><button id="tp-pair-reset" type="button">最初から</button></div></div>
 
 ## 7. 実装（素直な全探索）
 
@@ -241,7 +241,7 @@ for i, (l, r, u, d) in enumerate(rects):
 
 比較回数は $\sum_i (|L[r_i]|+|D[u_i]|)$。全ペアより候補を絞れるが、一般的な上限は依然として $O(M^2)$。今回の制約では辞書による高速化は必須ではない。
 
-<div class="tp-lab"><strong>辺の座標で候補を限定する</strong><svg id="tp-candidate-svg" viewBox="0 0 340 310" role="img" aria-label="右辺・上辺が一致する候補"></svg><div class="tp-actions"><button id="tp-candidate-prev" type="button">← 長方形</button><button id="tp-candidate-next" type="button">長方形 →</button><button id="tp-candidate-axis" type="button">方向：右</button></div><p id="tp-candidate-msg" class="tp-msg" aria-live="polite"></p></div>
+<div class="tp-lab"><strong>辺の座標で候補を限定する</strong><svg id="tp-candidate-svg" viewBox="0 0 340 330" role="img" aria-label="右辺・上辺が一致する候補"></svg><div class="tp-actions"><button id="tp-candidate-prev" type="button">← 長方形</button><button id="tp-candidate-next" type="button">長方形 →</button><button id="tp-candidate-axis" type="button">方向：右</button></div><p id="tp-candidate-msg" class="tp-msg" aria-live="polite"></p></div>
 
 ## 9. 今回の考察を振り返る
 
