@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>486C — Skip Lighting 深掘り</title>
+    <title>ABC487D — Two stamps 深掘り</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prism-themes@1.9.0/themes/prism-vsc-dark-plus.css">
     <!--<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">-->
@@ -176,31 +176,41 @@
 </script>
   
   <div class="note">
-    <h1>486C — Skip Lighting 深掘り</h1>
-<p><a href="https://atcoder.jp/contests/abcC/tasks/abcC_c">AtCoder 公式問題</a></p>
+    <h1>ABC487D — Two stamps 深掘り</h1>
+<p><a href="https://atcoder.jp/contests/abc487/tasks/abc487_d">AtCoder 公式問題</a></p>
 <blockquote>
 <p>独立した解法分析。誤考察は想定であり、本人の実際の提出とは区別する。公式解説との照合は未実施。検証は下記のアルゴリズムの小規模比較であり、ジャッジへの提出・AC確認ではない。</p>
 </blockquote>
 <h2>問題概要</h2>
-<p>K間隔の連続するランプ列を1回で点灯できる。目標文字列のoだけを点灯する最小操作数を求める。N ≤ 300000。</p>
+<p>点集合Sを平行移動して最大2回塗り、黒マス集合をTと一致させる。可能なら移動量を出力する。N,M ≤ 200000。</p>
 <h2>1. 自然な誤考察と反例</h2>
-<p>想定：文字列をRLEし、連続するoの塊ごとに操作回数を数える。普通の連続区間の点灯問題なら自然である。</p>
-<p>しかしN=3,K=2,S=o.o ではRLE上のoの塊は2個だが、位置1と3を1回で点灯できる。答えは1。</p>
-<p>逆にS=oo.,K=2なら隣接する2個のoでも別操作が必要で答えは2。</p>
+<p>想定：2回押すなら2枚のスタンプでTを重複なく分割する。N個ずつ塗るためM=2Nを必要条件にしたくなる。</p>
+<p>しかしS={(1,1),(1,2)}、T={(1,1),(1,2),(1,3)}なら移動量(0,0),(0,1)で作れる。重複する点が1個あるためM=3でもよい。</p>
+<div style="max-width:320px;margin:1em auto"><svg viewBox="0 0 300 95" style="width:100%;height:auto" role="img" aria-label="2枚のスタンプが中央で重なる"><g stroke="#94a3b8" fill="#f1f5f9"><rect x="30" y="24" width="65" height="40"/><rect x="95" y="24" width="65" height="40"/><rect x="160" y="24" width="65" height="40"/></g><rect x="30" y="24" width="130" height="40" fill="#2563eb" opacity=".25"/><rect x="95" y="24" width="130" height="40" fill="#059669" opacity=".35"/><rect x="30" y="24" width="130" height="40" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="95" y="24" width="130" height="40" fill="none" stroke="#059669" stroke-width="2"/><text x="127" y="83" text-anchor="middle" font-size="12">中央を重複して塗る</text></svg></div>
 <h2>2. ずるいポイントと転換点</h2>
-<p>文字列上の隣接と、1回の操作で連続して選べる隣接は異なる。位置iからi+Kへ進むので、操作中はi mod Kが変わらない。</p>
-<p>K本の列に分解してからRLEを考えると、初期の発想をそのまま利用できる。例えば K=2, S=oo.oo なら奇数位置の列はo.o、偶数位置の列はoo。計3回が必要。</p>
+<p>無限平面の2つの移動量は自由に見える。Tのどの点とSのどの点を対応させるか考えると組合せが膨大になる。</p>
+<p>そこで点を辞書式順序で並べる。平行移動しても大小関係は保存される。Tの最小点を覆うスタンプの最小点は必ずTの最小点に一致する。もしそれより小さい点があればTの外を塗ってしまう。最大点についても同様。</p>
+<p>2枚が別々に両端を担当すれば2つの移動量は一意に決まる。同じ1枚が両端を担当する場合、もう1枚が存在すれば、その辞書式最小点がそれ以上、最大点がそれ以下になる必要がある。平行移動量の辞書式大小から、両条件を満たすには同じ移動量しかない。</p>
 <h2>3. 解法</h2>
-<p>各剰余類のoの連続部分ごとに1回。目標が消灯の位置を越えることはできないから、異なる連続部分を1回で塗ることは不可能。一方、各連続部分を1回で塗ればよい。</p>
-<p>各oについて、K個左にoがなければ新しい連続部分の先頭。これを数えるだけ。時間 O(N)、入力を含む空間 O(N)。</p>
-<pre class="language-python"><code class="language-python">N<span class="token punctuation">,</span>K <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
-S <span class="token operator">=</span> <span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
-<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token builtin">sum</span><span class="token punctuation">(</span>S<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">==</span><span class="token string">"o"</span> <span class="token keyword">and</span> <span class="token punctuation">(</span>i<span class="token operator">&lt;</span>K <span class="token keyword">or</span> S<span class="token punctuation">[</span>i<span class="token operator">-</span>K<span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">"o"</span><span class="token punctuation">)</span>
-          <span class="token keyword">for</span> i <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<p>min(T)-min(S) と max(T)-max(S) の2候補で作った集合の和がTに等しいか調べる。等しければ2回の操作を出力（同じ移動量を2回使ってもよい）。期待時間・空間 O(N+M)。</p>
+<pre class="language-python"><code class="language-python">N<span class="token punctuation">,</span>M <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+S <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token builtin">tuple</span><span class="token punctuation">(</span><span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token punctuation">)</span><span class="token punctuation">}</span>
+T <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token builtin">tuple</span><span class="token punctuation">(</span><span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>M<span class="token punctuation">)</span><span class="token punctuation">}</span>
+<span class="token keyword">def</span> <span class="token function">diff</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span>b<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">return</span> a<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">-</span>b<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>a<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token operator">-</span>b<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
+a <span class="token operator">=</span> diff<span class="token punctuation">(</span><span class="token builtin">min</span><span class="token punctuation">(</span>T<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token builtin">min</span><span class="token punctuation">(</span>S<span class="token punctuation">)</span><span class="token punctuation">)</span>
+b <span class="token operator">=</span> diff<span class="token punctuation">(</span><span class="token builtin">max</span><span class="token punctuation">(</span>T<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token builtin">max</span><span class="token punctuation">(</span>S<span class="token punctuation">)</span><span class="token punctuation">)</span>
+U <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token punctuation">(</span>x<span class="token operator">+</span>dx<span class="token punctuation">,</span>y<span class="token operator">+</span>dy<span class="token punctuation">)</span> <span class="token keyword">for</span> dx<span class="token punctuation">,</span>dy <span class="token keyword">in</span> <span class="token punctuation">(</span>a<span class="token punctuation">,</span>b<span class="token punctuation">)</span> <span class="token keyword">for</span> x<span class="token punctuation">,</span>y <span class="token keyword">in</span> S<span class="token punctuation">}</span>
+<span class="token keyword">if</span> U <span class="token operator">==</span> T<span class="token punctuation">:</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token operator">*</span>a<span class="token punctuation">)</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token operator">*</span>b<span class="token punctuation">)</span>
+<span class="token keyword">else</span><span class="token punctuation">:</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span>
 </code></pre>
 <h2>4. 検証と再利用</h2>
-<p>N=2〜6、すべてのKと二値目標について、許容される点灯操作を列挙し、点灯集合を状態としたBFSの最小回数と一致した。</p>
-<p>何が隣接しているかは操作から定義する。RLEを捨てるのではなく、対象を操作に沿って並べ替えられないか考える。関連：<a href="ABC488C_analysis.html">ABC488 C</a>。</p>
+<p>2×2盤面の非空部分集合15個ずつをS,Tに選ぶ225組について、Sの最小点をTの全点へ合わせる候補の全ペアを試す愚直解と一致した。</p>
+<p>平行移動の自由度が大きいときは、順序が保存される極値を探す。関連：<a href="ABC488C_analysis.html">ABC488 C</a>。</p>
 
     <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
   </div>
