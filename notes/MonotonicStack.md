@@ -355,6 +355,30 @@ print(*ans)
 
 各ビルは高々 $1$ 回ずつ追加・削除される。時間計算量は $O(N)$、空間計算量は $O(N)$。
 
+
+#### 具体例：右から左へ1手ずつシミュレーション
+
+入力を次のようにする。
+
+~~~text
+5
+2 1 6 3 5
+~~~
+
+各ビルの答えを取得してから、**次の現在地から見えるビルだけをスタックに残す。** 特に高さ $6$ を処理するときは、高さ $3$ と $5$ が順に遮られるため、2回の pop が必要になる。
+
+<div id="bd-full-lab" class="ms-lab bd-lab">
+<div id="bd-full-title" style="font-weight:bold" aria-live="polite"></div>
+<svg id="bd-full-svg" viewBox="0 0 340 242" role="img" aria-label="ビルの高さと答えの途中経過"></svg>
+<div style="font-weight:bold;font-size:.9em">スタック（底 → top）</div>
+<div id="bd-full-stack" class="ms-choices" aria-live="polite"></div>
+<div id="bd-full-result" class="ms-result" aria-live="polite"></div>
+<div class="ms-actions"><button type="button" id="bd-full-prev">← 1手戻る</button><button type="button" id="bd-full-next">次へ →</button><button type="button" id="bd-full-reset">最初から</button><button type="button" id="bd-full-play">自動再生</button></div>
+<small id="bd-full-progress"></small>
+<small>青：処理中のビル、緑：スタックに残っているビル、赤い×：スタックから削除されたビル。破線は次の現在地。削除されても実際のビルは消えない。</small>
+</div>
+
+
 ### 8.6. 基本問題との比較
 
 | | 基本問題 | Buildings |
@@ -601,6 +625,82 @@ print(*ans)
   $('bd-prev').addEventListener('click',()=>{if(step>0)step--;renderStep();});
   $('bd-next').addEventListener('click',()=>{if(step<2)step++;renderStep();});
   $('bd-step-reset').addEventListener('click',()=>{step=0;renderStep();});
+
+  // Full step-by-step walkthrough, with independent snapshots for rewind.
+  const fullH=[2,1,6,3,5];
+  const fullFrames=(function(h){
+  const st=[],ans=Array(h.length).fill(null),frames=[];
+  function save(i,phase,msg,popped=null){
+    frames.push({i,phase,msg,popped,st:st.slice(),ans:ans.slice()});
+  }
+  save(h.length-1,"start","右端から開始する。右側にビルがないので、スタックは空。");
+  for(let i=h.length-1;i>=0;i--){
+    const x=h[i];
+    ans[i]=st.length;
+    save(i,"answer","ans["+(i+1)+"] = len(st) = "+ans[i]+"（現在地から見えるビルの個数）。");
+    while(st.length && h[st[st.length-1]]<x){
+      const j=st.pop();
+      save(i,"pop",h[j]+" < "+x+"。次の現在地からは高さ "+x+" に遮られるため、高さ "+h[j]+" を pop する。",j);
+    }
+    st.push(i);
+    save(i,"append","高さ "+x+" を append。"+(i>0?"次の現在地から見えるビルは "+st.slice().reverse().map(j=>h[j]).join(", ")+"。":"左端まで処理したので、すべての答えが確定。"));
+  }
+  return frames;
+})(fullH);
+  let fullStep=0,fullTimer=null;
+  function renderFull(){
+    const s=fullFrames[fullStep], svg=$('bd-full-svg'), base=143;
+    svg.replaceChildren();
+    function el(tag,attrs,label){
+      const e=document.createElementNS(ns,tag);
+      for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
+      if(label!==undefined)e.textContent=label;
+      svg.appendChild(e);
+    }
+    const cx=i=>44+i*63;
+    el('line',{x1:12,x2:330,y1:base,y2:base,stroke:'#94a3b8'});
+    fullH.forEach((v,i)=>{
+      const x=cx(i),y=base-v*19;
+      const current=i===s.i, next=i===s.i-1 && ['pop','append'].includes(s.phase);
+      const seen=i>=s.i, kept=s.st.includes(i), removed=seen&&!current&&!kept;
+      const color=current?'#2563eb':kept?'#15803d':removed?'#94a3b8':'#64748b';
+      if(seen){
+        el('rect',{x:x-19,y,width:38,height:v*19,rx:3,fill:color,opacity:removed?.23:.9});
+        el('text',{x,y:y-7,'text-anchor':'middle','font-size':16,'font-weight':'bold',fill:color},v);
+        if(removed){
+          el('path',{d:'M'+(x-14)+' '+(y+3)+' L'+(x+14)+' '+(base-4)+' M'+(x+14)+' '+(y+3)+' L'+(x-14)+' '+(base-4),stroke:'#dc2626','stroke-width':s.popped===i?3:1.6,opacity:s.popped===i?1:.65,fill:'none'});
+        }
+      }else if(next){
+        el('rect',{x:x-19,y,width:38,height:v*19,rx:3,fill:'none',stroke:'#64748b','stroke-dasharray':'4 3','stroke-width':1.5});
+        el('text',{x,y:y-7,'text-anchor':'middle','font-size':14,fill:'#64748b'},v);
+      }
+      el('text',{x,y:base+15,'font-size':10,'text-anchor':'middle',fill:'#475569'},'i = '+(i+1));
+      if(current||next)el('text',{x,y:base+29,'font-size':10,'text-anchor':'middle',fill:current?'#2563eb':'#64748b'},current?'処理中':'次の現在地');
+      el('rect',{x:x-22,y:191,width:44,height:32,rx:4,fill:s.ans[i]===null?'#f1f5f9':'#fff',stroke:i===s.i&&s.phase==='answer'?'#2563eb':'#cbd5e1','stroke-width':i===s.i&&s.phase==='answer'?2:1});
+      el('text',{x,y:212,'text-anchor':'middle','font-size':16,'font-weight':'bold',fill:s.ans[i]===null?'#94a3b8':'#334155'},s.ans[i]===null?'–':s.ans[i]);
+    });
+    el('text',{x:12,y:184,'font-size':11,fill:'#475569'},'ans の途中経過');
+    const phaseTitle={start:'開始',answer:'① 答えを取得',pop:'② 不要なビルを削除',append:'③ 現在のビルを追加'};
+    $('bd-full-title').textContent=phaseTitle[s.phase]+' ／ i = '+(s.i+1)+'、高さ '+fullH[s.i];
+    if(s.st.length)chips('bd-full-stack',s.st.map(j=>fullH[j]),{fresh:s.phase==='append'?fullH[s.i]:null});
+    else $('bd-full-stack').textContent='空（[]）';
+    msg('bd-full-result',s.msg);
+    $('bd-full-progress').textContent='ステップ '+fullStep+' / '+(fullFrames.length-1)+' ／ ans = '+s.ans.map(v=>v===null?'–':v).join(' ');
+    $('bd-full-prev').disabled=fullStep===0;
+    $('bd-full-next').disabled=fullStep===fullFrames.length-1;
+  }
+  function stopFull(){if(fullTimer!==null){clearInterval(fullTimer);fullTimer=null;}$('bd-full-play').textContent='自動再生';}
+  $('bd-full-prev').addEventListener('click',()=>{stopFull();if(fullStep>0)fullStep--;renderFull();});
+  $('bd-full-next').addEventListener('click',()=>{stopFull();if(fullStep<fullFrames.length-1)fullStep++;renderFull();});
+  $('bd-full-reset').addEventListener('click',()=>{stopFull();fullStep=0;renderFull();});
+  $('bd-full-play').addEventListener('click',()=>{
+    if(fullTimer!==null){stopFull();return;}
+    if(fullStep===fullFrames.length-1)fullStep=0;
+    $('bd-full-play').textContent='一時停止';renderFull();
+    fullTimer=setInterval(()=>{if(fullStep<fullFrames.length-1){fullStep++;renderFull();}if(fullStep===fullFrames.length-1)stopFull();},1050);
+  });
+  renderFull();
+
   renderTarget();renderMove();renderQuiz();renderStep();
 })();
 </script>
