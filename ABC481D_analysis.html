@@ -1,0 +1,301 @@
+
+  <!DOCTYPE html>
+  <html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ABC481D — Autopilot 深掘り</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prism-themes@1.9.0/themes/prism-vsc-dark-plus.css">
+    <!--<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">-->
+    <style>
+        body {
+        background: #f7f8fa;
+        color: #222;
+        font-family: 'Inter', 'Noto Sans JP', Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        }
+        .note {
+        max-width: 800px;
+        margin: 2em auto;
+        background: #fff;
+        padding: 2em 2.5em;
+        border-radius: 12px;
+        box-shadow: 0 4px 24px #0001;
+        }
+        h1, h2, h3 {
+        color: #2b6cb0;
+        margin-top: 1.5em;
+        }
+        a { color: #3182ce; text-decoration: underline; transition: color 0.2s; }
+        a:hover { color: #2c5282; }
+
+        /* コード用 */
+        pre[class*="language-"] {
+        border-radius: 6px;
+        margin: 1.5em 0;
+        }
+        pre {
+          position: relative;
+          max-height: 38em; /* 1行1.28em×30行=38em程度で調整 */
+          overflow-y: auto;
+          padding-top: 2.2em; /* ボタン分の余白 */
+        }
+        code[class*="language-"], pre[class*="language-"] {
+        font-family: 'Cascadia Mono', 'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace;
+        font-size: 94%;
+        }
+        <!--pre.line-numbers > code {
+            padding-top: 0.1em; /* お好みで調整 */
+            position: relative;
+        }-->
+        code:not([class*="language-"]) {
+          background: #f5f2f0;
+          color: #c7254e;
+          padding: 0.2em 0.4em;
+          border-radius: 4px;
+          font-size: 0.95em;
+          font-family: 'Cascadia Mono', 'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace;
+        }
+
+        /* 行番号 */
+        /*
+        .line-numbers .line-numbers-rows { border-right: 1px solid #ddd; }
+        .line-numbers .line-numbers-rows > span {
+          padding-top: 0.2em;
+          padding-bottom: 0.1065em;
+        }*/
+
+        /*.line-numbers-rows > span:before { color: #999; }*/
+        
+        /* KaTeX 改善版 */
+        /*.katex {
+        font-size: 1.1em;
+        }*/
+        
+        /* ディスプレイ数式の修正 */
+        .katex-display {
+        display: block !important;
+        margin: 1.5em 0 !important;
+        text-align: center !important;
+        overflow-x: auto;
+        overflow-y: hidden;
+        }
+        
+        /* 段落内のディスプレイ数式も確実にブロック表示 */
+        p .katex-display {
+        display: block !important;
+        margin: 1.5em 0 !important;
+        }
+        
+        /* インライン数式 */
+        .katex:not(.katex-display) {
+        display: inline-block;
+        margin-left: 0.1em;
+        margin-right: 0.1em;
+        }
+
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 2em 0; }
+        ul { padding-left: 1.2em; }
+
+  /* コードブロックが50行以上の場合スクロール（preに直接適用） */
+
+        aside {
+          display: block;
+          background: #f0f8ff;
+          padding: 1em 1.2em;
+          margin: 1.5em 0;
+          border-radius: 12px;
+          color: #222;
+        }
+
+        #backToNotesBtn {
+          position: fixed;
+          top: 1.2em;
+          left: 1.2em;
+          z-index: 1000;
+          padding: 0.6em 1.2em;
+          border-radius: 32px;
+          background: #7ed957; /* 黄緑色 */
+          color: #fff;
+          font-size: 1em;
+          font-weight: 500;
+          border: none;
+          box-shadow: 0 2px 8px #2193b022;
+          cursor: pointer;
+          opacity: 0.92;
+          transition: opacity 0.2s, background 0.2s;
+          text-decoration: none;
+          display: inline-block;
+        }
+        #backToNotesBtn:hover {
+          opacity: 1;
+          background: #5bbf2b; /* 濃い黄緑色 */
+        }
+
+        #scrollTopBtn {
+          /* インラインで青色指定されていても、CSSで色とホバーを上書き */
+          background: #3182ce !important; /* 青色 */
+          color: #fff;
+          text-decoration: none;
+          box-shadow: 0 2px 8px #0002;
+          font-size: 1.1em;
+          cursor: pointer;
+          opacity: 0.8;
+          transition: opacity 0.2s, background 0.2s;
+          display: inline-block;
+          position: fixed;
+          right: 2.2em;
+          bottom: 2.2em;
+          z-index: 999;
+          padding: 0.7em 1.2em;
+          border-radius: 50px;
+        }
+        #scrollTopBtn:hover {
+          opacity: 1;
+          background: #205493 !important; /* 濃い青色 */
+        }
+
+        @media (max-width: 600px) {
+          .katex, .katex-display {
+            font-size: 1.15em !important;
+          }
+        }
+    </style>
+  </head>
+  <body>
+    <!-- <div id="scrollTopBtn">
+  ↑ トップへ戻る
+</div> -->
+<script>
+  document.getElementById('scrollTopBtn').onclick = function() {
+    window.scrollTo({top:0,behavior:'smooth'});
+    return false;
+  };
+</script>
+  
+  <div class="note">
+    <h1>ABC481D — Autopilot 深掘り</h1>
+<p><a href="https://atcoder.jp/contests/abc481/tasks/abc481_d">AtCoder 公式問題</a></p>
+<h2>問題概要</h2>
+<p>有向グラフの各頂点から、行き先番号が最小の辺は無料、それ以外も燃料1で利用できる。SからTへの最小燃料を求める。N,M ≤ 200000。</p>
+<h2>1. 普通のBFSでは何を最小化しているか</h2>
+<p>例えば辺 1→2,1→4,2→3,3→4 があるとする。</p>
+<div style="max-width:400px;margin:1em auto"><svg viewBox="0 0 340 125" style="width:100%;height:auto" role="img" aria-label="3本の無料辺と1本の有料辺"><defs><marker id="ar481" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#64748b"/></marker></defs><g fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#ar481)"><path d="M45 45H105 M140 45H200 M235 45H295"/><path d="M30 62Q170 145 310 62" stroke="#d97706"/></g><g fill="#dbeafe" stroke="#64748b"><circle cx="30" cy="45" r="16"/><circle cx="125" cy="45" r="16"/><circle cx="220" cy="45" r="16"/><circle cx="310" cy="45" r="16"/></g><g text-anchor="middle" font-size="12" fill="#334155"><text x="30" y="49">1</text><text x="125" y="49">2</text><text x="220" y="49">3</text><text x="310" y="49">4</text><text x="75" y="35">0</text><text x="175" y="35">0</text><text x="265" y="35">0</text><text x="170" y="116" fill="#b45309">1</text></g></svg></div>
+<p>普通のBFSなら1→4を最短とする（1辺）。しかし燃料は1。1→2→3→4は3辺でも燃料0である。</p>
+<p>「移動回数」ではなく「有料辺を使った回数」を距離としたい。無料と有料の操作を別々の複雑な状態にする必要はなく、各辺の重みに0と1を割り当てれば表現できる。</p>
+<h2>2. BFSの順序をどう変えるか</h2>
+<p>燃料0で到達した頂点uから、無料辺を1本使うと燃料0のまま。有料辺を1本使うと燃料1になる。</p>
+<p>探索の待ち行列に燃料1の候補が先に入っていたとしても、後から追加した燃料0の候補を先に処理したい。ここが通常のFIFOとの違い。</p>
+<p>現在処理している距離をdとすると、新しい候補の距離はdかd+1の2種類だけ。dの候補は列の先頭、d+1の候補は末尾に加えれば、距離の小さい順を保てる。これが0-1 BFSの発想。</p>
+<p>一度発見したことと、最小距離が確定したことは別。より小さい距離で到達できたときは更新する。古い距離の候補は取り出した際に捨てる。</p>
+<p><strong>ずるいポイント：BFSを使うかどうかは操作回数ではなく、最小化する量と辺の重みで決まる。</strong></p>
+<h2>3. 実装</h2>
+<pre class="language-python"><code class="language-python"><span class="token keyword">from</span> collections <span class="token keyword">import</span> deque
+N<span class="token punctuation">,</span>M<span class="token punctuation">,</span>S<span class="token punctuation">,</span>T <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+S<span class="token operator">-=</span><span class="token number">1</span>
+T<span class="token operator">-=</span><span class="token number">1</span>
+g<span class="token operator">=</span><span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token punctuation">)</span><span class="token punctuation">]</span>
+<span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>M<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    a<span class="token punctuation">,</span>b<span class="token operator">=</span><span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    g<span class="token punctuation">[</span>a<span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">.</span>append<span class="token punctuation">(</span>b<span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span>
+z<span class="token operator">=</span><span class="token punctuation">[</span><span class="token builtin">min</span><span class="token punctuation">(</span>v<span class="token punctuation">,</span>default<span class="token operator">=</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">)</span> <span class="token keyword">for</span> v <span class="token keyword">in</span> g<span class="token punctuation">]</span>
+INF<span class="token operator">=</span><span class="token number">10</span><span class="token operator">**</span><span class="token number">9</span>
+d<span class="token operator">=</span><span class="token punctuation">[</span>INF<span class="token punctuation">]</span><span class="token operator">*</span>N
+d<span class="token punctuation">[</span>S<span class="token punctuation">]</span><span class="token operator">=</span><span class="token number">0</span>
+q<span class="token operator">=</span>deque<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token punctuation">(</span>S<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+<span class="token keyword">while</span> q<span class="token punctuation">:</span>
+    u<span class="token punctuation">,</span>du<span class="token operator">=</span>q<span class="token punctuation">.</span>popleft<span class="token punctuation">(</span><span class="token punctuation">)</span>
+    <span class="token keyword">if</span> d<span class="token punctuation">[</span>u<span class="token punctuation">]</span><span class="token operator">!=</span>du<span class="token punctuation">:</span>
+        <span class="token keyword">continue</span>
+    <span class="token keyword">for</span> v <span class="token keyword">in</span> g<span class="token punctuation">[</span>u<span class="token punctuation">]</span><span class="token punctuation">:</span>
+        w<span class="token operator">=</span><span class="token builtin">int</span><span class="token punctuation">(</span>v<span class="token operator">!=</span>z<span class="token punctuation">[</span>u<span class="token punctuation">]</span><span class="token punctuation">)</span>
+        nd<span class="token operator">=</span>du<span class="token operator">+</span>w
+        <span class="token keyword">if</span> nd<span class="token operator">&lt;</span>d<span class="token punctuation">[</span>v<span class="token punctuation">]</span><span class="token punctuation">:</span>
+            d<span class="token punctuation">[</span>v<span class="token punctuation">]</span><span class="token operator">=</span>nd
+            <span class="token keyword">if</span> w<span class="token punctuation">:</span>
+                q<span class="token punctuation">.</span>append<span class="token punctuation">(</span><span class="token punctuation">(</span>v<span class="token punctuation">,</span>nd<span class="token punctuation">)</span><span class="token punctuation">)</span>
+            <span class="token keyword">else</span><span class="token punctuation">:</span>
+                q<span class="token punctuation">.</span>appendleft<span class="token punctuation">(</span><span class="token punctuation">(</span>v<span class="token punctuation">,</span>nd<span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">1</span> <span class="token keyword">if</span> d<span class="token punctuation">[</span>T<span class="token punctuation">]</span><span class="token operator">==</span>INF <span class="token keyword">else</span> d<span class="token punctuation">[</span>T<span class="token punctuation">]</span><span class="token punctuation">)</span>
+</code></pre>
+<p>O(N+M)時間・空間。距離順に確定した頂点から各辺を調べるため線形になる。</p>
+<h2>4. 次の問題への応用</h2>
+<p>無料操作と有料操作があるとき、最短経路の距離を「操作の数」から「支払ったコスト」に定義し直す。関連：<a href="ABC486E_reflection.html">ABC486 E 振り返り</a>。</p>
+<p>検証：乱数500グラフでDijkstra法の距離と一致。</p>
+<p>公式解説との照合・ジャッジ提出は未実施。</p>
+
+    <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
+  </div>
+
+    <!-- Prism.js & 言語 & line-numbers -->
+    <style>
+      pre {
+        position: relative;
+      }
+      .copy-btn {
+        position: absolute;
+        top: 0.18em;
+        right: 0.18em;
+        background: #222;
+        color: #fff;
+        border: 1.5px solid #888;
+        border-radius: 5px;
+        padding: 0.13em 0.6em;
+        font-size: 0.92em;
+        cursor: pointer;
+        opacity: 0.85;
+        z-index: 10;
+        transition: opacity 0.2s, background 0.2s, border 0.2s;
+        box-shadow: 0 2px 6px #0002;
+      }
+      .copy-btn:hover {
+        opacity: 1;
+        background: #000;
+        border-color: #222;
+        box-shadow: 0 2px 8px #0004;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-python.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-c.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-cpp.min.js"></script>
+    <!--<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.js"></script>-->
+    <script>
+      Prism.highlightAll();
+      // コードブロックにコピーボタン追加
+      document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('pre > code').forEach(function(codeBlock) {
+          var pre = codeBlock.parentElement;
+          if (pre.querySelector('.copy-btn')) return;
+          var btn = document.createElement('button');
+          btn.className = 'copy-btn';
+          btn.textContent = 'copy';
+          btn.onclick = function() {
+            navigator.clipboard.writeText(codeBlock.textContent);
+            btn.textContent = 'copied!';
+            setTimeout(function(){ btn.textContent = 'copy'; }, 1200);
+          };
+          pre.appendChild(btn);
+        });
+      });
+    </script>
+    <!-- KaTeX本体とauto-render拡張 -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" integrity="sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false},
+            ],
+            throwOnError: false
+        });
+        });
+    </script>
+  </body>
+  </html>
+    
