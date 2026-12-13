@@ -184,6 +184,9 @@
 <p>s=2,t=3、R_2=10,L_2=1,R_1=2とする。直接なら10だが、2→1→3なら1+2=3。目標と逆方向へ動く方が得な場合がある。</p>
 <div style="max-width:400px;margin:1em auto"><svg viewBox="0 0 340 115" style="width:100%;height:auto" role="img" aria-label="直接10より逆方向へ迂回して3が安い"><g fill="#dbeafe" stroke="#64748b"><circle cx="35" cy="65" r="17"/><circle cx="170" cy="65" r="17"/><circle cx="305" cy="65" r="17"/></g><g text-anchor="middle" fill="#334155" font-size="13"><text x="35" y="70">1</text><text x="170" y="70">2</text><text x="305" y="70">3</text></g><path d="M188 65H286l-7 -5m7 5-7 5" fill="none" stroke="#d97706" stroke-width="2"/><path d="M153 65H54l7 -5m-7 5 7 5 M35 46Q170 -15 305 46l-8 -2m8 2-4 -7" fill="none" stroke="#059669" stroke-width="2"/><g font-size="12" fill="#334155" text-anchor="middle"><text x="238" y="56">10</text><text x="100" y="56">1</text><text x="170" y="15">2</text><text x="170" y="107">2 → 1 → 3：費用3</text></g></svg></div>
 <p>ではダイクストラ法で全辺を扱うか？ 1頂点から左右のすべての頂点へ辺があるので、辺数は二次規模になる。</p>
+<h3>経路を縮めるには、どの情報を見ればよいか</h3>
+<p>例えばs=4,t=6の経路4→3→1→2→7→6を考える。最初の移動は左向きで、最初に右へ移動する地点は1である。4から1へ直接移動しても4から3への移動と同じ費用になる。さらに1から6へ直接移動しても1から2への移動と同じ費用になる。残った操作はすべて省略できる。</p>
+<p>この短縮は、移動コストが到着地点ではなく出発地点と方向だけで決まることを利用している。距離に応じたコストであれば一般には成立しない。これが、通常の最短経路問題として扱う前に確認したい問題固有の性質である。</p>
 <h2>2. 長い経路が本当に必要か</h2>
 <p>s&lt;tを固定する。最初に右へ動く経路なら、その最初の一歩をtへの直接移動に変えられる。どの右側のマスへ行っても費用はR_sだから、後の移動を全部省いた方がよい。</p>
 <p>最初に左へ動く経路なら、いずれ最初の右移動が必要になる。その直前のマスをiとする。それまでは左移動だけなのでi&lt;s。</p>
@@ -191,6 +194,11 @@
 <p>従って最適解は、直接右へ進むか、一度左へ行ってから右へ進むかの2種類だけで十分。iを選ぶのに必要なのは左側のR_iの最小値だけになる。</p>
 <p>s&gt;tの場合も左右を入れ替えれば同じである。</p>
 <p><strong>ずるいポイント：経路探索なのに、経路の長さや中間頂点の列を管理する必要がない。</strong> 行き先に依存しないコストから、経路を短縮できる。</p>
+<h3>クエリに必要な最小値だけを取得する</h3>
+<p>s&lt;tなら答えは min(R_s, L_s+min_{i&lt;s}R_i)。ここで目的地tは右にあるという条件にしか使われていない。反対側に迂回したときの候補iを全探索する必要はなく、その範囲にあるRの最小値だけを取得すればよい。</p>
+<p><strong>各出発位置より左側のRの最小値と、右側のLの最小値の管理。</strong></p>
+<p>例えばR=(3,1,3,8,∞)で出発点3から右へ向かう場合、左側R_1,R_2の最小値は1。出発点自身のR_3は直接移動の候補として別に比較するので、累積最小値には含めない。左端から右へ行く場合は左側が空であり、迂回候補を∞とすればよい。右端の場合も対称。</p>
+<p>左側の最小値は左から1つずつ要素を追加すれば更新できる。右側は逆順。クエリで配列は変化しないので、区間最小値を動的に更新するデータ構造は不要である。</p>
 <h2>3. 実装</h2>
 <pre class="language-python"><code class="language-python">N<span class="token punctuation">,</span>Q<span class="token operator">=</span><span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 INF<span class="token operator">=</span><span class="token number">10</span><span class="token operator">**</span><span class="token number">20</span>
@@ -214,7 +222,7 @@ suf<span class="token operator">=</span><span class="token punctuation">[</span>
 <p>O(N+Q)時間、O(N)空間。費用は正なので省いた移動によって費用が増えない。</p>
 <h2>4. 次の問題への応用</h2>
 <p>経路が複雑に見えたら、連続する操作の一部を同じ費用の1操作に置き換えられないか調べる。関連：<a href="ABC481D_analysis.html">ABC481 D</a>。</p>
-<p>検証：乱数500ケースで全始点からの密グラフDijkstra法と一致。</p>
+<p>検証：今回の追記では公式問題文・条件と例を確認。旧稿の実行検証は再実行していない。ジャッジ提出は未実施。</p>
 <p>公式解説との照合・ジャッジ提出は未実施。</p>
 
     <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
