@@ -190,12 +190,20 @@
 <p>Tの最小点はSの最小点としか合わせられない。最大点6についてもSの最大点3としか合わせられないため、もう一つの移動量は3。</p>
 <div style="max-width:420px;margin:1em auto"><svg viewBox="0 0 340 105" style="display:block;width:100%;height:auto" role="img" aria-label="2つのスタンプの配置を左右端から決める"><rect x="18" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="36" y="55" text-anchor="middle" font-size="12" fill="#334155">0</text><rect x="61" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="79" y="55" text-anchor="middle" font-size="12" fill="#334155">1</text><rect x="104" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="none"/><text x="122" y="55" text-anchor="middle" font-size="12" fill="#334155">2</text><rect x="147" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="165" y="55" text-anchor="middle" font-size="12" fill="#334155">3</text><rect x="190" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="208" y="55" text-anchor="middle" font-size="12" fill="#334155">4</text><rect x="233" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="none"/><text x="251" y="55" text-anchor="middle" font-size="12" fill="#334155">5</text><rect x="276" y="35" width="36" height="32" rx="3" stroke="#94a3b8" fill="#e2e8f0"/><text x="294" y="55" text-anchor="middle" font-size="12" fill="#334155">6</text><rect x="18" y="35" width="36" height="32" rx="3" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="61" y="35" width="36" height="32" rx="3" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="147" y="35" width="36" height="32" rx="3" fill="none" stroke="#2563eb" stroke-width="2"/><rect x="150" y="38" width="30" height="26" rx="3" fill="none" stroke="#059669" stroke-width="2"/><rect x="193" y="38" width="30" height="26" rx="3" fill="none" stroke="#059669" stroke-width="2"/><rect x="279" y="38" width="30" height="26" rx="3" fill="none" stroke="#059669" stroke-width="2"/><text x="18" y="19" font-size="12" fill="#2563eb">最小点を合わせる</text><text x="312" y="91" text-anchor="end" font-size="12" fill="#059669">最大点を合わせる</text></svg></div>
 <p>この例では、配置候補を探索する前に、両端から2つの配置が決まった。</p>
+<h3>候補の全探索は何が大きいか</h3>
+<p>Sの基準点を1つ固定し、その点をTのどこかに合わせれば、移動量の候補は高々M個にできる。しかし2つの配置の組はO(M²)、さらに配置ごとにN点が目標に含まれるかを確認する必要がある。候補を有限にするだけでは十分ではない。</p>
+<p>一方、Tの最小点は必ず塗る必要があるという制約から、1つ目の配置は1通りに決まる。最大点にも同じ議論が使える。必要な配置の数が2以下であることが、極値2個だけを使う根拠である。3回まで許される問題なら、両端だけから中間の配置は決まらない。</p>
 <h2>3. 二次元で何を最小・最大とするか？</h2>
 <p>行だけを見ると同じ行に複数の点があり、どの点を合わせるべきか決まらない。そこで行が等しい場合は列を比較する辞書式順序を使う。</p>
 <p>平行移動では、どの2点に同じ移動量を足しても辞書式大小は変わらない。一次元と同じように、Tの最小点を覆うスタンプはSの最小点をそこへ合わせるしかない。最大点も同様である。</p>
 <p>片方のスタンプが両端を担当する場合も考える。その移動量aに対し、別の移動量bが辞書式でaより小さければ最小点がTからはみ出し、大きければ最大点がはみ出す。したがってb=aしか許されない。</p>
 <p>よって2つの移動量は常に min(T)−min(S), max(T)−max(S) でよい。</p>
 <p><strong>ずるいポイント：二次元に広がる無限の配置候補が、順序を一つ定義するだけで2候補に限定される。</strong></p>
+<h3>配置が決まった後に何を管理するか</h3>
+<p><strong>候補の2回の平行移動で黒くなる点の集合の管理。</strong></p>
+<p>まずSの全点に移動量aを足し、次にbを足した点を集める。このとき同じ点を2回塗っても面積は増えないため、必要なのは点の出現回数ではなく存在判定である。順番も関係ない。ここから集合を選ぶ。</p>
+<p>UがTに含まれるだけでは足りない。例えばS={0,1}, T={0,1,2,3,4} なら極値から求めた配置0,3でU={0,1,3,4}となり、はみ出していないが2が塗れていない。逆にTがUに含まれるだけでは余分な点を許してしまう。必要なのはU=Tである。</p>
+<p>操作回数は最小化しなくてよいので、1回で作れる場合も同じ位置に2回押してよい。</p>
 <h2>4. 実装</h2>
 <p>2つの平行移動で作る集合の和がTと一致するか確認する。同じ移動量を2回使うことも許される。期待時間・空間O(N+M)。</p>
 <pre class="language-python"><code class="language-python">N<span class="token punctuation">,</span>M <span class="token operator">=</span> <span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
@@ -215,7 +223,7 @@ U <span class="token operator">=</span> <span class="token punctuation">{</span>
 </code></pre>
 <h2>次の問題への応用</h2>
 <p>配置の自由度が大きい場合、操作によって順序が保存される量を探し、必ず覆わなければならない極値から選択肢を制約する。関連：<a href="ABC488C_analysis.html">ABC488 C</a>。</p>
-<p>検証：2×2盤面の非空部分集合15個ずつをS,Tに選ぶ225件で、最小点をTの全点へ合わせる候補の全ペアを試す愚直解と一致。 公式解説との照合・ジャッジ提出は未実施。</p>
+<p>検証：今回の追記では公式問題文・条件と例を確認。旧稿の実行検証は再実行していない。ジャッジ提出は未実施。</p>
 <style>
 .discovery-tw{overflow-x:auto;margin:1em 0}
 .discovery-t{border-collapse:collapse;width:100%;min-width:300px;font-size:.94em;line-height:1.65;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
