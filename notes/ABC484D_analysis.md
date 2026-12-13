@@ -4,35 +4,59 @@ tags: [ABC, 考察, 深掘り]
 
 [AtCoder 公式問題](https://atcoder.jp/contests/abc484/tasks/abc484_d)
 
-> 独立した解法分析。誤考察は想定であり、本人の実際の提出とは区別する。公式解説との照合は未実施。検証は下記のアルゴリズムの小規模比較であり、ジャッジへの提出・AC確認ではない。
-
 ## 問題概要
 
-数列Aから1要素を取り出し、元の位置かそれより左へ挿入する。得られる相異なる数列の個数を求める。N ≤ 200000。
+数列Aから要素を1個取り出し、元の位置かそれより左へ挿入する。得られる異なる数列の個数を求める。N ≤ 200000。
 
-## 1. 自然な誤考察と反例
+## 1. 操作を全部数えると、どこで重複するのか？
 
-想定：取り出し位置rと挿入位置lの組を数えればよい。
+N=3, A=(1,2,2) を0-indexedで考える。取り出し位置rと挿入先lの候補を列挙する。
 
-A=(1,2,2)では、2番目の2を先頭に移しても3番目の2を先頭に移しても、同じ(2,1,2)になる。操作の個数と完成数列の個数は異なる。全部の完成数列をsetへ格納する方法も、候補数と各列の長さから大きすぎる。
+<div class="discovery-tw"><table class="discovery-t"><thead><tr><th>l</th><th>r</th><th>完成数列</th><th>備考</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1,2,2</td><td>元の列</td></tr><tr><td>0</td><td>1</td><td>2,1,2</td><td>新しい列</td></tr><tr><td>1</td><td>1</td><td>1,2,2</td><td>元の列</td></tr><tr><td>0</td><td>2</td><td>2,1,2</td><td>重複</td></tr><tr><td>1</td><td>2</td><td>1,2,2</td><td>元の列</td></tr><tr><td>2</td><td>2</td><td>1,2,2</td><td>元の列</td></tr></tbody></table></div>
 
-## 2. ずるいポイントと転換点
+操作は6通りなのに、完成数列は2通り。setで完成数列を重複排除すれば正しいが、操作がN²通りあり、1列の生成にもO(N)かかる。
 
-完成数列を直接分類するのは難しいが、生成操作は区間の右回転として簡単に表せる。重複の原因を、操作区間の端が実際に変化しないことに求める。
+完成数列を直接比較する代わりに、重複する操作を生成しない条件を見つけたい。
 
-0-indexedで区間[l,r]を右に1回転する。移動する値をx=A[r]とする。左端がxならそこを1つ詰めても結果は変わらない。右端の直前もxなら右端を1つ詰めても変わらない。
+## 2. 何が違っても同じ結果になるか？
 
-したがって、元と異なる完成数列は A[l]≠x かつ A[r-1]≠x を満たす操作を代表として選べる。
+まず、操作(0,1)と(0,2)を比較する。右端を1つずらしても、移動する値は2のままで、完成数列も変わらない。A[r−1]=A[r]なら、取り出し位置を1つ左へ詰められる。
 
-<div style="max-width:400px;margin:1em auto"><svg viewBox="0 0 340 108" role="img" aria-label="同じ2を動かす操作の重複を除く" style="width:100%;height:auto"><g fill="#dbeafe" stroke="#94a3b8"><rect x="90" y="12" width="45" height="32" rx="4"/><rect x="145" y="12" width="45" height="32" rx="4"/><rect x="200" y="12" width="45" height="32" rx="4"/></g><g fill="#334155" text-anchor="middle" font-size="15"><text x="112" y="33">1</text><text x="167" y="33">2</text><text x="222" y="33">2</text></g><path d="M222 49Q170 82 112 49 M167 49Q140 69 112 49" stroke="#d97706" stroke-width="1.6" fill="none"/><text x="167" y="96" text-anchor="middle" font-size="12">どちらも (2,1,2) を生成する</text></svg></div>
+次に A=(2,1,2) を試す。
 
-## 3. 解法
+<div class="discovery-tw"><table class="discovery-t"><thead><tr><th>操作(l,r)</th><th>完成数列</th><th>観察</th></tr></thead><tbody><tr><td>(0,2)</td><td>2,2,1</td><td>先頭の2は変わらない</td></tr><tr><td>(1,2)</td><td>2,2,1</td><td>左端を1つ縮めても同じ</td></tr></tbody></table></div>
 
-代表操作であれば、l,rは完成数列と元の数列の最初・最後の不一致に一致する。よって異なる代表操作が同じ完成数列を作ることはない。
+右端の値をxとすると、A[l]=xの場合も挿入位置を右へ1つ詰められる。
 
-右端rを固定する。直前がxなら代表操作は0個。それ以外なら、左端はrより前の位置のうち値がxではない位置すべて。r個の位置からxの出現回数cnt[x]を引けばよい。
+これらは、操作区間を右回転させたときに端の値が変わらない場合である。変化しない端を削っていけば、元の数列と異なる結果については最終的にA[l]≠A[r]、A[r−1]≠A[r]を満たす操作が得られる。
 
-元の数列も1通り加える（元の場所へ挿入可能）。出現回数を逐次更新すれば時間・空間 O(N)。
+## 3. この条件で重複が本当に消えるのか？
+
+右回転後の位置lの値はA[r]なので、A[l]≠A[r]ならlは不一致になる。右端rの値はA[r−1]に変わるので、A[r−1]≠A[r]ならrも不一致になる。
+
+区間外の値は変わらない。従って、この2条件を満たす操作のl,rは、それぞれ完成数列の最初と最後の不一致位置そのものである。
+
+同じ完成数列に対して最初と最後の不一致位置は一意。つまり、条件を満たす操作が異なれば完成数列も必ず異なる。
+
+ここまでで「完成数列を数える」を「重複のない代表操作を数える」に言い換えられた。
+
+## 4. 代表操作をどう数えるか
+
+右端rを固定し、x=A[r]とする。
+
+A[r−1]=xなら、このrを右端にする代表操作はない。それ以外では、0≤l<rのうちA[l]≠xである位置をすべて数えればよい。
+
+例えば A=(1,2,1,3) を左から見る。
+
+<div class="discovery-tw"><table class="discovery-t"><thead><tr><th>r</th><th>x</th><th>直前と異なるか</th><th>左側のxの個数</th><th>追加する操作数</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>—</td><td>0</td><td>0</td></tr><tr><td>1</td><td>2</td><td>○</td><td>0</td><td>1</td></tr><tr><td>2</td><td>1</td><td>○</td><td>1</td><td>1</td></tr><tr><td>3</td><td>3</td><td>○</td><td>0</td><td>3</td></tr></tbody></table></div>
+
+右端より前にr個の位置がある。そのうちxの出現回数cnt[x]を除くので、追加数はr−cnt[x]。元の数列1通りを加えればこの例の答えは6。
+
+**ずるいポイント：重複する完成数列を直接分類するより、生成操作を定義し、どの操作が完成数列の代表になるかを考えた方が単純になる。**
+
+## 5. 実装
+
+出現回数を左から更新する。時間・空間O(N)。A_i≤Nなので配列で管理できる。
 
 ~~~python
 N = int(input())
@@ -46,10 +70,17 @@ for r,x in enumerate(A):
 print(ans)
 ~~~
 
-## 4. 検証と再利用
+## 次の問題への応用
 
-長さ1〜8の3値配列すべてについて、全左移動を生成し集合で重複排除する愚直解と代表操作の数え上げ式が一致した（値域制約内の配列を含む、アルゴリズムの一般性確認）。
+数え上げで重複が生じたら、まず同じ結果を作る操作のうち何を変えても結果が変わらないかを具体例で観察する。代表操作と生成物の一対一対応を証明してから数える。関連：[ABC484 C](ABC484C_analysis.html)、[ABC488 C](ABC488C_analysis.html)。
 
-生成物の数え上げで重複するなら、各生成物に一意な代表操作を対応させられないか考える。ABC488 Cでは逆に完成形を固定することでコストが決まる。どちらを固定すれば問題を簡単に表現できるかを比較する。
+検証：長さ1〜8の3値配列9840件（一般化した値域も含む）について、全左移動を生成して集合で重複排除した結果と代表操作の式が一致。 公式解説との照合・ジャッジ提出は未実施。
 
-関連：[ABC484 C](ABC484C_analysis.html)、[ABC488 C](ABC488C_analysis.html)。
+<style>
+.discovery-tw{overflow-x:auto;margin:1em 0}
+.discovery-t{border-collapse:collapse;width:100%;min-width:300px;font-size:.94em;line-height:1.65;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
+.discovery-t th,.discovery-t td{border:0;border-bottom:1px solid rgba(148,163,184,.35);padding:8px 10px;text-align:left;vertical-align:top}
+.discovery-t thead th{font-weight:700;background:rgba(148,163,184,.1);border-bottom:1px solid #94a3b8}
+.discovery-t tbody tr:nth-child(even){background:rgba(148,163,184,.08)}
+.discovery-t tbody tr:last-child td{border-bottom:0}
+</style>
