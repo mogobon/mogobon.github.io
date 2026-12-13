@@ -189,11 +189,18 @@
 <div class="discovery-tw"><table class="discovery-t"><thead><tr><th>位置</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>色</td><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td></tr><tr><td>左の異色まで</td><td>∞</td><td>1</td><td>2</td><td>3</td><td>1</td></tr><tr><td>右の異色まで</td><td>1</td><td>3</td><td>2</td><td>1</td><td>∞</td></tr><tr><td>答え</td><td>1</td><td>1</td><td>2</td><td>1</td><td>1</td></tr></tbody></table></div>
 <div style="max-width:380px;margin:1em auto"><svg viewBox="0 0 340 95" style="display:block;width:100%;height:auto" role="img" aria-label="同色区間と左右の異色点"><rect x="10" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#ffedd5"/><text x="36" y="45" font-size="14" text-anchor="middle" fill="#334155">1</text><rect x="76" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#dbeafe"/><text x="102" y="45" font-size="14" text-anchor="middle" fill="#334155">2</text><rect x="142" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#dbeafe"/><text x="168" y="45" font-size="14" text-anchor="middle" fill="#334155">2</text><rect x="208" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#dbeafe"/><text x="234" y="45" font-size="14" text-anchor="middle" fill="#334155">2</text><rect x="274" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#d1fae5"/><text x="300" y="45" font-size="14" text-anchor="middle" fill="#334155">3</text><path d="M76 61v6h184v-6" stroke="#2563eb" stroke-width="1.5" fill="none"/><text x="168" y="86" text-anchor="middle" font-size="12">同色区間の外側に初めて異色が現れる</text></svg></div>
 <p>左方向の距離は左から走査すると1つ前の値を使える。右方向の距離は右から走査すると1つ右の値を使える。色の種類別に全位置を管理する必要はない。</p>
+<h3>最も近い異色までの距離をそのまま再利用するとどうなるか</h3>
+<p>色(1,2,2,2,3)の位置2の最短距離は1だが、位置3から右へ見たときの最短距離は2である。位置2の全方向の答え1を使って位置3の右方向を更新してよいわけではない。方向が混ざると、その候補が現在地のどちら側にあるか分からなくなる。</p>
+<p>そこで方向ごとに問いを分ける。左方向で最初に異色になる位置、右方向で最初に異色になる位置が分かれば、距離のminだけで答えられる。この分離は色の種類に依存しない。</p>
 <h2>3. 何を計算しているか定義する</h2>
 <p>L[i]を位置iより左にある異色点までの最短距離とする。異色がなければ∞とする。</p>
 <p>直前の色が異なればL[i]=1。同色なら、直前の点にとって異色である点は現在の点にとっても異色だからL[i]=L[i−1]+1でよい。右方向も対称。</p>
 <p>最も近い異色点は左右のどちらかの最初の異色点なので、答えはmin(L[i],R[i])となる。</p>
 <p><strong>ずるいポイント：異なる色を探すのに、異色の種類を管理する必要はない。現在の同色区間から外へ出る位置だけで答えが決まる。</strong></p>
+<h3>取得と更新を定義する</h3>
+<p><strong>左右それぞれについて、現在位置から最初の異色点までの距離の管理。</strong></p>
+<p>左から右に走査する場合、必要なのは前の位置の左方向の距離と現在・直前の色だけ。右方向も逆順で同じ処理を行う。例えば色(1,2,2,2,3)では左側の距離は∞,1,2,3,1と更新される。右の値と比較するまで左の結果を保存する必要があるが、右側の全配列は不要である。</p>
+<p>番兵Nは実際の最大距離N−1より大きい。片側に異色がない場合でも他方には必ず存在する制約なので、minを取れば正しい答えになる。</p>
 <h2>4. 実装</h2>
 <p>左方向の結果を配列dに保存し、右方向は1変数で走査しながらminを取る。N以上を番兵とする。時間・空間O(N)。</p>
 <pre class="language-python"><code class="language-python">N <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
@@ -209,7 +216,7 @@ r <span class="token operator">=</span> N
 </code></pre>
 <h2>次の問題への応用</h2>
 <p>各位置からの探索が似た経路を通るなら、左右など方向を固定してから隣接位置の結果を再利用できないか調べる。関連：<a href="ABC486C_analysis.html">ABC486 C</a>、<a href="ABC488C_analysis.html">ABC488 C</a>。</p>
-<p>検証：N=2〜7、3色からなる全配列のうち2色以上ある3258件について、全点の直接比較と一致。 公式解説との照合・ジャッジ提出は未実施。</p>
+<p>検証：今回の追記では公式問題文・条件と例を確認。旧稿の実行検証は再実行していない。ジャッジ提出は未実施。</p>
 <style>
 .discovery-tw{overflow-x:auto;margin:1em 0}
 .discovery-t{border-collapse:collapse;width:100%;min-width:300px;font-size:.94em;line-height:1.65;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
