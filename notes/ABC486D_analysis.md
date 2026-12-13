@@ -32,6 +32,14 @@ tags: [ABC, 考察, 深掘り]
 
 ここから、戦った集合そのものを状態として持つのではなく、処理済みの相手の数と勝利数kに情報を圧縮できる。現在レベルはk+1から復元可能。kは入力の最大レベル10^9ではなく、処理済みの相手の数を上限とする。
 
+### DPの添字は入力のレベルではなく、実際に変化する量から決める
+
+レベルは最大10^9という制約を見て、その範囲の配列を用意するのは不可能だと分かる。しかし自分のレベルが1上がるのは戦ったときだけ。i体まで処理しているなら勝利数kは0からiまでしか取れない。自分のレベルはk+1なので、入力のモンスターのレベルをそのまま状態空間に使う必要はない。
+
+**処理済みの相手の数と勝利数ごとの、最小消費体力の管理。**
+
+同じ(i,k)の2つの履歴は、次の相手のレベル条件を同じように判定できる。以降の選択肢も一致するため、体力消費の小さい履歴だけ残しても将来の最適解を失わない。ここがDPとして統合できる根拠である。
+
 ## 3. 具体例を表にして更新規則を見つける
 
 dp[k]をここまでk勝した最小消費体力とする。
@@ -43,6 +51,23 @@ dp[k]をここまでk勝した最小消費体力とする。
 3番を処理するとき、もし1勝の値を2に更新してから2勝を更新したら、3番を2回使ったことになってしまう。従ってkを大きい方から順に走査し、更新済みの状態を同じ相手で再利用しない。
 
 **ずるいポイント：戦えるか否かが過去の選択に依存するのに、過去の選択を丸ごと管理する必要はない。現在レベルが同じなら以降の選択肢も同じである。**
+
+### 遷移元と禁止される遷移元を分ける
+
+モンスターの必要レベルLに対し、戦えるのは k+1≥L、つまりk≥L−1の状態だけ。戦う遷移はk→k+1、戦わない遷移はk→k。初期状態は0勝・消費0のみで、他は到達不能とする。
+
+<div id="deep-486d" style="border:1px solid #94a3b8;border-radius:10px;padding:12px;margin:1em 0">
+<strong>遷移を1体ずつ確認</strong>
+<p data-step aria-live="polite"></p>
+<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:.95em"><thead><tr><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">処理済み</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">0勝</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">1勝</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">2勝</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">3勝</th></tr></thead><tbody data-rows></tbody></table></div>
+<p data-note aria-live="polite"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-prev style="padding:8px">← 戻る</button><button type="button" data-next style="padding:8px">次へ →</button><button type="button" data-reset style="padding:8px">最初から</button></div>
+</div>
+<script>
+(function(){const e=document.getElementById("deep-486d"),q=s=>e.querySelector(s),frames=[["初期",[["なし",0,"∞","∞","∞"]],"まだ誰とも戦っていない。"],["1番 (L=1,P=5)",[["1",0,5,"∞","∞"]],"0勝から1勝へ。"],["2番 (L=2,P=1)",[["2",0,5,6,"∞"]],"0勝は遷移禁止。1勝から2勝へ。"],["3番 (L=1,P=2)",[["3",0,2,6,8]],"2勝から3勝、1勝から2勝、0勝から1勝の順。"],["最後 (L=3,P=1)",[["候補","不可","不可",7,9]],"最後は必ず倒す。答え7。"]];let i=0;function render(){const f=frames[i];q("[data-step]").textContent=(i+1)+" / "+frames.length+"　"+f[0];q("[data-rows]").replaceChildren(...f[1].map((row,k)=>{const tr=document.createElement("tr");if(k%2)tr.style.background="rgba(148,163,184,.10)";for(const v of row){const td=document.createElement("td");td.textContent=v;td.style.padding="7px 6px";td.style.borderBottom="1px solid rgba(148,163,184,.3)";tr.append(td);}return tr;}));q("[data-note]").textContent=f[2];q("[data-prev]").disabled=i===0;q("[data-next]").disabled=i===frames.length-1;}q("[data-prev]").onclick=()=>{i--;render();};q("[data-next]").onclick=()=>{i++;render();};q("[data-reset]").onclick=()=>{i=0;render();};render();})();
+</script>
+
+実装では配列を2枚持つ素直なDPも可能。ただしkを降順に走査すれば、同じモンスターで更新したk+1を今回の遷移元に使わないので1枚で済む。最後の相手については「見送る」を許さず、戦える状態の最小値を取る。L>Nなら到達可能な勝利数が足りず、答えは−1になる。
 
 ## 4. 実装
 
@@ -70,7 +95,7 @@ print(-1 if ans==INF else ans+P)
 
 選ぶ・選ばない問題で貪欲が破綻したら、異なる選択履歴のうち将来の条件が同じになるものを探す。また、状態の上限は入力値の最大値ではなく、実際に到達できる範囲で考える。関連：[ABC486 E](ABC486E_reflection.html)。
 
-検証：N=1〜7の乱数1000件で、戦う集合の全列挙とDPの結果が一致。 公式解説との照合・ジャッジ提出は未実施。
+検証：今回の追記では公式問題文・条件と例を確認。旧稿の実行検証は再実行していない。ジャッジ提出は未実施。
 
 <style>
 .discovery-tw{overflow-x:auto;margin:1em 0}
