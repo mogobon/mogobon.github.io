@@ -18,6 +18,12 @@ tags: [ABC, 考察, 深掘り]
 
 ここでRLEの管理変数を増やすと、隣の塊、その隣の塊、塊の一部分まで考慮する必要が出てくる。**既存の塊をどこまで使うかではなく、交換しなくてよい1が何個あるかを直接数えられないか。**
 
+### 塊の管理を始める前に、取得したい量を確認する
+
+RLEを使うなら、各塊の長さや位置を保存することになる。しかしそれらを取得した直後に何を計算するのか、まだ決まっていない。右端の長い塊を選んだ例では、長さ2という情報だけから必要な交換回数は求まらなかった。
+
+そこで、最小化の対象を操作列から完成形へ一度移す。完成形を固定したとき、交換の具体的な方法まで知る必要があるのかを先に調べる。これはRLEを否定するためではなく、RLEに要求する処理が本当に存在するか確かめるためである。
+
 ## 2. 交換相手を決める前に、完成形を一つ決めてみる
 
 S = 1001011 を1111000にしたいと仮定する。位置2,3の0と位置6,7の1を交換すればよい。
@@ -37,6 +43,25 @@ S = 1001011 を1111000にしたいと仮定する。位置2,3の0と位置6,7の
 左端lを決めれば右端はl+K。ここで初めて、区間を全探索するという考察に至る。
 
 **ずるいポイント：問題文の「塊」は操作後の塊であって、操作前の塊とは限らない。また、自明な不変量は探索する変数を減らすための情報である。**
+
+### 左端を固定したら、何を取得したいか
+
+**1を集める候補区間内の0の個数の管理。**
+
+左端を1ずつ動かすとき、区間から抜ける文字と入る文字はそれぞれ1つだけ。例えば S=1010011、K=4 では、最初の区間1010の0は2個。次の0100では左端の1が抜け、右から0が入るので3個になる。その後の1001では0が抜け、1が入るので2個に戻る。
+
+<div id="deep-488c" style="border:1px solid #94a3b8;border-radius:10px;padding:12px;margin:1em 0">
+<strong>候補区間を右へ動かす</strong>
+<p data-step aria-live="polite"></p>
+<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:.95em"><thead><tr><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">区間</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">0の個数</th><th style="padding:6px;border-bottom:1px solid #94a3b8;text-align:left">これまでの最小</th></tr></thead><tbody data-rows></tbody></table></div>
+<p data-note aria-live="polite"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-prev style="padding:8px">← 戻る</button><button type="button" data-next style="padding:8px">次へ →</button><button type="button" data-reset style="padding:8px">最初から</button></div>
+</div>
+<script>
+(function(){const e=document.getElementById("deep-488c"),q=s=>e.querySelector(s),frames=[["左端0",[["1010",2,2]],"最初の4文字を数える。"],["左端1",[["0100",3,2]],"1が抜け、0が入る。"],["左端2",[["1001",2,2]],"0が抜け、1が入る。"],["左端3",[["0011",2,2]],"1が抜け、1が入る。答え2。"]];let i=0;function render(){const f=frames[i];q("[data-step]").textContent=(i+1)+" / "+frames.length+"　"+f[0];q("[data-rows]").replaceChildren(...f[1].map((row,k)=>{const tr=document.createElement("tr");if(k%2)tr.style.background="rgba(148,163,184,.10)";for(const v of row){const td=document.createElement("td");td.textContent=v;td.style.padding="7px 6px";td.style.borderBottom="1px solid rgba(148,163,184,.3)";tr.append(td);}return tr;}));q("[data-note]").textContent=f[2];q("[data-prev]").disabled=i===0;q("[data-next]").disabled=i===frames.length-1;}q("[data-prev]").onclick=()=>{i--;render();};q("[data-next]").onclick=()=>{i++;render();};q("[data-reset]").onclick=()=>{i=0;render();};render();})();
+</script>
+
+ここまでで必要な取得・更新が定義できた。区間の個数を繰り返し取得するなら累積和、隣の区間へ逐次移動するなら差分更新が使える。どちらも目的を満たす手段であり、塊の位置や交換相手を保持する必要はない。
 
 ## 4. 正当性と高速化
 
@@ -58,7 +83,7 @@ print(min(K-acc[l+K]+acc[l] for l in range(N-K+1)))
 
 交換の問題では、操作を決める前に完成形を一つ仮定してコストが決まるか調べる。関連：[本番の振り返り・操作可能な図](ABC488C_reflection.html)。
 
-検証：長さ2〜6の1を含む全二進文字列119件について、任意の2文字交換を辺とする多始点BFSの最短距離と区間評価式が一致。 公式解説との照合・ジャッジ提出は未実施。
+検証：今回の追記では公式問題文・条件と例を確認。旧稿の実行検証は再実行していない。ジャッジ提出は未実施。
 
 <style>
 .discovery-tw{overflow-x:auto;margin:1em 0}
