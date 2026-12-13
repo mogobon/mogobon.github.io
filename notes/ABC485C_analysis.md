@@ -4,33 +4,41 @@ tags: [ABC, 考察, 深掘り]
 
 [AtCoder 公式問題](https://atcoder.jp/contests/abc485/tasks/abc485_c)
 
-> 独立した解法分析。誤考察は想定であり、本人の実際の提出とは区別する。公式解説との照合は未実施。検証は下記のアルゴリズムの小規模比較であり、ジャッジへの提出・AC確認ではない。
-
 ## 問題概要
 
-数直線に並ぶ各点から、異なる色の点までの最短距離を求める。N ≤ 300000、色は2種類以上。
+数直線の位置1〜Nに色付きの点が1つずつある。各点について異なる色の点までの最短距離を求める。N ≤ 300000、2色以上が存在する。
 
-## 1. 自然な初期考察と難点
+## 1. 各点から左右に探せばよいが、何度も同じ場所を調べている
 
-想定：各点から左右に1つずつ調べ、異なる色を見つけたら止まる。正しいが、同じ色の長い区間で何度も同じ比較をする。
+例えば C=(1,1,1,1,2) を考える。各点から異なる色を探す方法は正しい。しかし先頭4点は全員、右端の2を探すことになる。右への探索回数は4,3,2,1と重複する。
 
-例えば C=(1,1,1,1,2) の答えは(4,3,2,1,1)。先頭4点それぞれから右を探索すると4+3+2+1回の比較が発生する。同色の長さが増えると二次時間になる。
+一つ右の点の答えを再利用できないか考える。右隣も同色であれば、右隣から最初の異色までの距離に1を足すだけでよい。右隣が異色なら距離は1。
 
-また、左右のどちらか片方だけを見ればよいという仮説も C=(1,2,2,2,3) の4番目で破綻する。左の異色まで3、右なら1である。
+ここで注意したいのは、右隣の「左右を含めた最小距離」を使うのではなく、右方向の距離だけを使うこと。
 
-## 2. ずるいポイントと転換点
+## 2. 左右を別々に計算してみる
 
-異なる色を探す問題に見えるが、知りたいのは色の種類ではない。今いる点の同色連続区間の外側に初めて出る位置だけである。
+C=(1,2,2,2,3) の例では、中央の同色区間の位置によって最も近い方向が異なる。
 
-<div style="max-width:360px;margin:1em auto"><svg viewBox="0 0 340 90" style="width:100%;height:auto" role="img" aria-label="同色区間の両端の隣が異色"><g stroke="#94a3b8"><rect x="10" y="20" width="52" height="32" rx="3" fill="#ffedd5"/><rect x="76" y="20" width="52" height="32" rx="3" fill="#dbeafe"/><rect x="142" y="20" width="52" height="32" rx="3" fill="#dbeafe"/><rect x="208" y="20" width="52" height="32" rx="3" fill="#dbeafe"/><rect x="274" y="20" width="52" height="32" rx="3" fill="#d1fae5"/></g><g font-size="14" fill="#334155" text-anchor="middle"><text x="36" y="41">1</text><text x="102" y="41">2</text><text x="168" y="41">2</text><text x="234" y="41">2</text><text x="300" y="41">3</text></g><path d="M76 58v6h184v-6" fill="none" stroke="#2563eb" stroke-width="1.5"/><text x="168" y="83" text-anchor="middle" font-size="12">同色区間内の答えは境界までの距離</text></svg></div>
+<div class="discovery-tw"><table class="discovery-t"><thead><tr><th>位置</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>色</td><td>1</td><td>2</td><td>2</td><td>2</td><td>3</td></tr><tr><td>左の異色まで</td><td>∞</td><td>1</td><td>2</td><td>3</td><td>1</td></tr><tr><td>右の異色まで</td><td>1</td><td>3</td><td>2</td><td>1</td><td>∞</td></tr><tr><td>答え</td><td>1</td><td>1</td><td>2</td><td>1</td><td>1</td></tr></tbody></table></div>
 
-同じ色の点が並ぶなら、隣の点で計算した異色までの距離を再利用できる。色別に座標リストを構築する必要はない。
+<div style="max-width:380px;margin:1em auto"><svg viewBox="0 0 340 95" style="display:block;width:100%;height:auto" role="img" aria-label="同色区間と左右の異色点"><rect x="10" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#ffedd5"/><text x="36" y="45" font-size="14" text-anchor="middle" fill="#334155">1</text><rect x="76" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#dbeafe"/><text x="102" y="45" font-size="14" text-anchor="middle" fill="#334155">2</text><rect x="142" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#dbeafe"/><text x="168" y="45" font-size="14" text-anchor="middle" fill="#334155">2</text><rect x="208" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#dbeafe"/><text x="234" y="45" font-size="14" text-anchor="middle" fill="#334155">2</text><rect x="274" y="24" width="52" height="32" rx="4" stroke="#94a3b8" fill="#d1fae5"/><text x="300" y="45" font-size="14" text-anchor="middle" fill="#334155">3</text><path d="M76 61v6h184v-6" stroke="#2563eb" stroke-width="1.5" fill="none"/><text x="168" y="86" text-anchor="middle" font-size="12">同色区間の外側に初めて異色が現れる</text></svg></div>
 
-## 3. 解法
+左方向の距離は左から走査すると1つ前の値を使える。右方向の距離は右から走査すると1つ右の値を使える。色の種類別に全位置を管理する必要はない。
 
-左から走査して左方向の最短距離を計算する。直前の色が異なれば1、同じなら直前の距離+1。左に異色がなければN以上の番兵値を使う。右からも同じ処理を行い、両方の最小値を求める。
+## 3. 何を計算しているか定義する
 
-最も近い異色は左右のどちらかの最初の異色であるため、この2方向だけで十分。時間・空間 O(N)。
+L[i]を位置iより左にある異色点までの最短距離とする。異色がなければ∞とする。
+
+直前の色が異なればL[i]=1。同色なら、直前の点にとって異色である点は現在の点にとっても異色だからL[i]=L[i−1]+1でよい。右方向も対称。
+
+最も近い異色点は左右のどちらかの最初の異色点なので、答えはmin(L[i],R[i])となる。
+
+**ずるいポイント：異なる色を探すのに、異色の種類を管理する必要はない。現在の同色区間から外へ出る位置だけで答えが決まる。**
+
+## 4. 実装
+
+左方向の結果を配列dに保存し、右方向は1変数で走査しながらminを取る。N以上を番兵とする。時間・空間O(N)。
 
 ~~~python
 N = int(input())
@@ -45,10 +53,17 @@ for i in range(N-2,-1,-1):
 print(*d)
 ~~~
 
-右端のdは左方向の値だけで十分（異色は必ず存在する）。
+## 次の問題への応用
 
-## 4. 検証と再利用
+各位置からの探索が似た経路を通るなら、左右など方向を固定してから隣接位置の結果を再利用できないか調べる。関連：[ABC486 C](ABC486C_analysis.html)、[ABC488 C](ABC488C_analysis.html)。
 
-N=2〜7、3色からなる全配列（同色のみを除く）で、全点を比較する愚直解と一致した。
+検証：N=2〜7、3色からなる全配列のうち2色以上ある3258件について、全点の直接比較と一致。 公式解説との照合・ジャッジ提出は未実施。
 
-同じ情報を何度も探索しているときは、隣接位置の答えから更新できないか考える。今回はRLEも有効だが、ABC488 Cでは操作前の塊を保存できない。RLEが適切かは、答えを決める境界が既存の塊の境界と一致するかで判断する。関連：[ABC488 C](ABC488C_analysis.html)。
+<style>
+.discovery-tw{overflow-x:auto;margin:1em 0}
+.discovery-t{border-collapse:collapse;width:100%;min-width:300px;font-size:.94em;line-height:1.65;border-top:2px solid #64748b;border-bottom:2px solid #64748b}
+.discovery-t th,.discovery-t td{border:0;border-bottom:1px solid rgba(148,163,184,.35);padding:8px 10px;text-align:left;vertical-align:top}
+.discovery-t thead th{font-weight:700;background:rgba(148,163,184,.1);border-bottom:1px solid #94a3b8}
+.discovery-t tbody tr:nth-child(even){background:rgba(148,163,184,.08)}
+.discovery-t tbody tr:last-child td{border-bottom:0}
+</style>
