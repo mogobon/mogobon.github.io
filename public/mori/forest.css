@@ -190,15 +190,6 @@ nav > div { display: flex; gap: clamp(8px, 1vw, 14px) }
 .inset, #trick, .scorebar { padding: 10px 13px; border-radius: 9px; background: #f4dfae }
 #bio { min-height: 110px }
 #bio strong { display: block; margin-bottom: 2px }
-.stage {
-  display: flex; justify-content: space-around; align-items: center; padding: 11px 7px;
-  background: #244936; color: var(--paper); border-radius: 9px; border: 3px solid var(--ink);
-  font: 700 16px/1.4 monospace; text-align: center; box-shadow: inset 0 4px #1b362c;
-}
-#player { width: min(24vw,100px) }
-#content #chord { color: #ffe18a; display: block; font-size: clamp(18px,5.5vw,28px) }
-#beats { display: block; color: #ffd54e; height: 23px; min-width: 6em; font-size: 13px }
-.tempo { font-size: 13px }
 #keyboard { display: grid; grid-template-columns: repeat(8,1fr); gap: 2px; padding: 6px; background: var(--ink); border-radius: 10px }
 #keyboard button {
   background: #fffdfa; border-radius: 3px 3px 6px 6px; height: clamp(74px,14vh,118px);
@@ -238,8 +229,152 @@ nav > div { display: flex; gap: clamp(8px, 1vw, 14px) }
   .row { gap: 6px }
   #steps .tile { padding-inline: 3px }
   #feedback, .scorebar { font-size: 13px }
-  .tempo { font-size: 11px }
   #stones button { margin: 0 1px }
   .stage { padding-inline: 0 }
 }
 @media (prefers-reduced-motion:reduce) { #panel[open] { animation: none } }
+
+/* The cabin stage and the six players */
+#panel.jam { width: min(738px,96vw); padding: 20px 24px; max-height: 95dvh }
+.jam #content { gap: 12px; line-height: 1.42 }
+#panel.jam header { margin-bottom: 8px }
+.music-selects { display: grid; grid-template-columns: minmax(0,2.7fr) minmax(130px,1fr); gap: 10px }
+.music-selects label { min-width: 0; font-size: 12px; letter-spacing: .05em; color: #775433 }
+.music-selects select {
+  display: block; width: 100%; min-width: 0; margin-top: 3px;
+  border: 2px solid #965d35; border-radius: 8px; background: #fffdf1;
+  font: inherit; font-size: 16px; color: var(--ink); padding: 0 8px; height: 40px;
+}
+.now {
+  display: grid; grid-template-columns: auto 1.25fr 1fr auto; align-items: center;
+  gap: 12px; padding: 10px 17px; background: #204634; border: 3px solid var(--ink);
+  border-radius: 10px; box-shadow: inset 0 4px #132f24; color: #fff3c9; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#content #backing { color: var(--ink); min-width: 105px; min-height: 54px; font-size: 17px }
+#backing[aria-pressed=true]::after { background: #ffdf9b; box-shadow: inset 0 -5px #bf6734, inset 0 -8px #f2a94e, inset 3px 3px #fffad2 }
+.now small { display: block; font-size: 12px; color: #b6d7bf; margin-bottom: 3px }
+.now strong, #content #chord { color: #ffe28e; display: block; font: bold 28px/1.25 "Trebuchet MS",sans-serif }
+.now strong { color: #fffadf; font-size: 19px }
+.form { width: 82px; font-size: 15px; white-space: nowrap }
+#beats { display: block; font: bold 13px/1.4 monospace; color: #ffd54e; letter-spacing: .16em }
+.controls, #periods, .jam .tempo, .jam .tempo label, .part-line, .omit, .perform {
+  display: flex; align-items: center; gap: 7px;
+}
+.controls, .perform { justify-content: space-between }
+#periods, .jam .tempo {
+  background: #edd49b; border: 2px solid #c78a46; border-radius: 9px;
+  padding: 3px; gap: 3px; min-height: 42px;
+}
+#periods button, .tempo button, #voice, #follow {
+  background: #fff9df; border-radius: 5px; font-size: 14px; box-shadow: 0 2px #b47739;
+  height: 32px; padding: 0 10px; display: inline-flex; gap: 6px; justify-content: center; align-items: center;
+}
+#periods canvas { width: 22px; height: 22px; object-fit: contain }
+#periods button[aria-pressed=true], #follow[aria-pressed=true] { background: #33633c; color: #fffbe1; box-shadow: 0 2px #1e3724 }
+.jam .tempo label { font-size: 18px; gap: 0; padding-left: 4px }
+.tempo button { font-size: 18px; width: 36px; padding: 0 }
+.tempo button:disabled { opacity: .5 }
+#tempo {
+  color: var(--ink); font: bold 17px monospace; width: 42px; padding: 0;
+  background: transparent; border: 0; text-align: center; appearance: textfield; -moz-appearance: textfield;
+}
+#tempo::-webkit-inner-spin-button, #tempo::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+#members { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px }
+#members button {
+  position: relative; font-size: clamp(11px,1.85vw,14px); line-height: 1.25; background: #ffe5ad;
+  border: 2px solid #cc914a; padding: 1px 0 8px; border-radius: 10px;
+  box-shadow: inset 0 -4px #ebbd75; display: flex; flex-direction: column; align-items: center;
+}
+#members button[aria-pressed=true] {
+  background: #daf19c; border-color: #3e713e; color: #214323;
+  box-shadow: inset 0 -4px #a4ce59,inset 0 0 0 2px #b6dc70;
+}
+.musician { position: relative; display: block; width: min(11.4vw,86px) }
+.musician canvas:first-child { width: 92%; margin-left: -2%; transition: transform .1s }
+.musician canvas+canvas { position: absolute; width: 41%; height: 56%; right: 0; bottom: 5%; object-fit: contain }
+#members .on-beat .musician canvas:first-child { transform: translateY(-3px) }
+#members .on-beat .musician canvas+canvas { filter: drop-shadow(0 0 4px #fffb63) }
+#members .on-beat::after { content: '♪'; position: absolute; color: #814321; top: -5px; right: 4px; font-size: 17px }
+.part-line { flex-wrap: wrap; font-size: 14px; min-height: 30px }
+#voice,#follow { background: #ffe4a3; height: 29px; font-size: 13px; white-space: nowrap }
+.omit { margin-left: auto; cursor: pointer; font-size: 13px }
+.omit input { width: 18px; height: 18px; accent-color: var(--green); margin: 0 }
+.perform { min-height: 26px; justify-content: flex-start; gap: 12px }
+.perform #musicHelp { text-align: left }
+#keyboard { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+#keyboard button { height: clamp(68px,10.6vh,95px); touch-action: manipulation }
+#keyboard.pads { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px }
+#keyboard.pads button {
+  height: clamp(42px,5.1vh,58px); justify-content: center; flex-direction: row;
+  font-size: 14px; gap: 6px; padding: 0 1px 4px; background: #fff1cf; box-shadow: inset 0 -4px #ddb77e;
+}
+#keyboard.pads button:nth-child(2n){ background: #daefce; box-shadow: inset 0 -4px #96bd8c }
+#keyboard.pads button.playing { background: #ffce62; box-shadow: inset 0 -2px #bd8532 }
+#sheet { border-top: 2px dashed #e6bf80; padding-top: 9px; font-size: 14px }
+#sheet summary { cursor: pointer; color: #305f38 }
+#chart { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; margin: 9px 0 }
+.measure { display: flex; gap: 2px; justify-content: space-around; align-items: center; border-radius: 6px; padding: 5px 3px; background: #f1dbab }
+.measure small { font: bold 11px monospace; color: #856035; flex-shrink: 0 }
+.measure span { font-size: 14px; padding: 2px; border-radius: 4px }
+.measure .now-playing { background: #20533f; color: white }
+#tip { font-size: 13px; color: #67472e }
+@media (hover:hover) {
+  #members button:hover { border-color: #34623d }
+  .jam button:hover:not(:disabled) { filter: brightness(1.045) }
+}
+@media (max-width:650px) {
+  #panel.jam { padding: 14px; font-size: 13px }
+  .jam #content { gap: 9px }
+  .music-selects { grid-template-columns: minmax(0,2.35fr) minmax(100px,1fr); gap: 6px }
+  .music-selects select { padding: 0 3px; font-size: 16px; height: 38px }
+  .now { padding: 9px 5px; gap: 3px; grid-template-columns: 1fr 1.3fr 1.12fr .92fr }
+  .now small { font-size: 10px }
+  #content #chord { font-size: clamp(15px,4.7vw,23px) }
+  .form { width: auto; font-size: 12px }
+  #beats { font-size: 11px; letter-spacing: 0 }
+  .now strong { font-size: clamp(13px,3.9vw,17px) }
+  #content #backing { min-width: 0; min-height: 42px; padding-inline: 4px; font-size: 13px }
+  #periods, .jam .tempo { padding: 2px; gap: 2px }
+  #periods { flex: 1 }
+  #periods button { flex: 1; padding: 0 4px; font-size: 13px; gap: 3px; white-space: nowrap }
+  #periods canvas { width: 16px; height: 16px }
+  .tempo button { width: 30px }
+  .jam .tempo label { font-size: 15px; padding: 0 }
+  #tempo { width: 35px; font-size: 16px }
+  #members { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px }
+  #members button { flex-direction: row; justify-content: center; font-size: clamp(11px,3.15vw,14px); padding: 1px 1px 4px }
+  .musician { width: min(14vw,65px); flex-shrink: 0 }
+  #members button:last-child .musician { width: min(11.5vw,58px) }
+  #members button:last-child span+span { max-width: 4.2em; font-size: 11px; text-wrap: balance }
+  .part-line { font-size: 13px; gap: 5px }
+  .omit { font-size: 12px; gap: 4px }
+  .perform { gap: 8px }
+  .perform #musicHelp { font-size: 12px }
+  #voice,#follow { font-size: 12px; padding-inline: 7px }
+  #keyboard { padding: 4px }
+  #keyboard button { height: 68px; font-size: 15px }
+  #keyboard.pads button { font-size: clamp(11px,3.25vw,14px) }
+  #keyboard.pads kbd { display: none }
+  #chart { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .measure span { font-size: 13px }
+}
+@media (max-width:385px) {
+  #periods canvas { display: none }
+  .controls { gap: 3px }
+  #members button { flex-direction: column }
+  #members button:last-child span+span { max-width: none }
+  #members button:last-child .musician { width: 14vw }
+  #keyboard button { font-size: 13px }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  #panel.jam { padding: 11px 15px }
+  #panel.jam header { margin-bottom: 4px }
+  .jam #content { gap: 6px }
+  .musician { width: 54px }
+  #keyboard button { height: 58px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #members .on-beat .musician canvas:first-child { transform: none }
+  #members .on-beat::after { content: none }
+}

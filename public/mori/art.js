@@ -42,6 +42,97 @@ function stamp(ctx, grid, x, y, outline = false) {
 }
 
 const icons = {
+  piano: `
+    BBBBBBBBBBBBBBBBB
+    BahhhahhhhhahhhaB
+    BWWXWWXWWWXWWXWWB
+    BWWXWWXWWWXWWXWWB
+    BWWXWWXWWWXWWXWWB
+    BWWXWWXWWWXWWXWWB
+    BWWtWWtWWWtWWtWWB
+    BWWtWWtWWWtWWtWWB
+    BjjBjjBjjjBjjBjjB
+    aBBBBBBBBBBBBBBBa`,
+  bass: `
+    ......yy...
+    .....yyy...
+    .....hA....
+    ....yAAy...
+    .....BA....
+    .....BA....
+    .....Bk....
+    ...aaBkaa..
+    ..kkkBkoka.
+    ..kKkBkooa.
+    ...kaWkaa..
+    ...kaWkea..
+    ..kKkWookb.
+    .kKakWoAorb
+    .kKakWoAorb
+    .akkkhyorrb
+    ..aakyhrrb.
+    ....bbb....
+    .....B.....`,
+  drums: `
+    .kk.........ky
+    ..yk.......ky.
+    ...yk.....ky..
+    ....yk...ky...
+    ..iiiikikyii..
+    .iWWWWWkWWWWi.
+    iWWWWWWWWWWWWi
+    .iiicccccciii.
+    .zRzRzRzRzRzR.
+    .zWzRzWzRzWzR.
+    .zjzRzjzRzjzR.
+    .zzRRzzRRzzRR.
+    .ccciiiiiiicc.
+    ...nnnnnnnn...`,
+  conga: `
+    ..www.........
+    .wWWWw...www..
+    wwwwwww.wWWWw.
+    BBBBBBBwwwwwww
+    ryrZrZrBBBBBBB
+    rBrZrBryoyoyoy
+    rBrZrBryBoyBoy
+    rrrZrrRyooyooo
+    .rrZrR.yooyooo
+    .rrZrR..ooyoo.
+    .rrZrR..ooyoo.
+    .brZrb..ooyoo.
+    .BBBBB..BBBBB.`,
+  guitar: `
+    ..............yo.
+    ............oyyo.
+    ............oyyo.
+    ...........hB.o..
+    ..........hB.....
+    .........hB......
+    ......oohBo......
+    .....oyhBoo......
+    ..oyyyhBooo......
+    .oyyyXXyyor......
+    oyyoBXXyor.......
+    oyoyyyyor........
+    .oyyyyor.........
+    ..oooor..........`,
+  vibes: `
+    .cc.........cc..
+    .cc.........cc..
+    ...k.......k....
+    ....k.....k.....
+    ................
+    yy.yy.yy.yy.yy.y
+    ww.ww.ww.ww.ww.w
+    ro.ro.ro.ro.ro.r
+    BBBBBBBBBBBBBBBB
+    .c..c..c..c..c..
+    .C..C..C..C..C..
+    .C..C..C..C..D..
+    .C..C..C..D.....
+    .C..C..D........
+    .D..D...........`,
   apple: `
     ........AB..gggg.
     .........B.gLLLg.

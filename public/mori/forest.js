@@ -1,7 +1,9 @@
-import {drawLogo,paintIcon,portrait} from './art.js?v=43541c8a'
-import {createWorld,friends} from './world.js?v=88c28243'
-import {createBand,tones,letters,syllables} from './jazz.js?v=e242694b'
-import {createStones} from './stones.js?v=d3f653cb'
+import {drawLogo,paintIcon,portrait} from './art.js?v=2474b67b'
+import {createWorld,friends} from './world.js?v=6fe69263'
+import {createBand} from './jazz.js?v=210b4db7'
+import {periods,tones,letters} from './scores.js?v=5de81694'
+import {createSession} from './session.js?v=e3da342b'
+import {createStones} from './stones.js?v=32ae3140'
 
 const $ = id=>document.getElementById(id)
 const panel=$('panel'), content=$('content'), count=$('count')
@@ -10,7 +12,7 @@ let data={}
 try{data=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
 const seen=new Set(friends.filter(f=>data.seen?.includes?.(f.id)).map(f=>f.id))
 let best=Number.isSafeInteger(data.best)&&data.best>=0?data.best:0
-let lastSeen=seen.values().next().value, snack=false, newsTimer, showing, voice='tenor'
+let lastSeen=seen.values().next().value, snack=false, newsTimer, showing
 const reduce=matchMedia('(prefers-reduced-motion:reduce)')
 const save=()=>{
   try{localStorage.setItem(storageKey,JSON.stringify({seen:[...seen],best}))}catch{}
@@ -47,26 +49,22 @@ const world=createWorld({
   known:seen.size>0,
   paused:reduce.matches
 })
-const band=createBand((enabled,playing)=>{
+function timeOfDay(){
+  const h=new Date().getHours()
+  return h>=5&&h<16?'day':h>=16&&h<19?'dusk':'night'
+}
+let automatic=true
+const band=createBand(()=>{
   const el=$('sound')
-  paintIcon(el.firstElementChild,enabled?'sound':'mute')
-  el.setAttribute('aria-pressed',String(enabled))
-  label(el,enabled?'音を消す':'森のジャズを流す')
-  if($('backing')){
-    $('backing').textContent=playing?'伴奏を止める':'伴奏を鳴らす'
-    $('backing').setAttribute('aria-pressed',String(playing))
-    if(!playing){
-      $('chord').textContent='休憩中'
-      $('beats').replaceChildren()
-    }
-  }
-},(chord,beat,bar)=>{
-  if(beat===0)world.sing()
-  if(!$('chord'))return
-  $('chord').textContent=chord
-  $('beats').textContent='○○○○'.split('').map((s,i)=>i===beat?'●':s).join(' ')
-  $('bar').textContent=String(bar+1).padStart(2,'0')+' / 08'
-})
+  paintIcon(el.firstElementChild,band.enabled?'sound':'mute')
+  el.setAttribute('aria-pressed',String(band.enabled))
+  label(el,band.enabled?'音を消す':'森のジャズを流す')
+  session.refresh()
+},(pulse,playing)=>{
+  if(!panel.open)world.sing(playing,pulse.b)
+  session.beat(pulse,playing)
+},timeOfDay())
+const session=createSession(band,setPeriod)
 const stones=createStones({cleared:best,band,record:n=>{best=Math.max(best,n);save()}})
 function meet(a,fed=false){
   if(snack&&!fed){give(a);return}
@@ -82,8 +80,7 @@ function meet(a,fed=false){
   const words=fed?'おいしい！':first?a.name+'だよ！':a.line[Math.floor(Math.random()*a.line.length)]
   world.welcome(a,words,complete)
   if(complete)band.chime(60,64,67,69,72,76,79,84)
-  else if(first)band.chime(a.note,a.note+7,a.note+12)
-  else band.chime(a.note,a.note+5)
+  else if(band.enabled)band.playPart(a.id,first?0:Math.floor(Math.random()*8),true)
 }
 function selectSnack(on){
   snack=on
@@ -97,16 +94,32 @@ function give(a,x,y){
   band.chime(67,64)
 }
 $('feed').onclick=()=>selectSnack(!snack)
-$('time').onclick=()=>{
-  const ids=['day','dusk','night'],names=['昼','夕方','夜']
-  const n=(ids.indexOf($('forest').dataset.time)+1)%3
-  $('forest').dataset.time=ids[n]
-  drawLogo($('title'),ids[n]==='night')
-  paintIcon($('time').firstElementChild,ids[n])
-  label($('time'),names[n]+'から'+names[(n+1)%3]+'にする')
+const scenes=['day','dusk','night']
+function scene(){
+  const id=periods[band.period].scene
+  $('forest').dataset.time=id
+  drawLogo($('title'),id==='night')
+  paintIcon($('time').firstElementChild,id)
+  const i=scenes.indexOf(id),names=['朝','夕方','夜']
+  label($('time'),names[i]+'から'+names[(i+1)%3]+'にする')
   world.refresh()
-  band.chime([72,67,60][n])
 }
+function setPeriod(id,manual=true){
+  if(manual)automatic=false
+  band.configure({period:id})
+  scene()
+}
+scene()
+$('time').onclick=()=>{
+  const next=(scenes.indexOf($('forest').dataset.time)+1)%3
+  setPeriod(scenes[next])
+  if(!band.playing)band.chime([72,67,60][next])
+}
+function syncClock(){
+  if(automatic&&band.period!==timeOfDay())setPeriod(timeOfDay(),false)
+}
+setInterval(syncClock,60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncClock()})
 $('sound').onclick=()=>{
   if(band.enabled)band.enable(false)
   else if(!band.start())notify('このブラウザでは音を出せません')
@@ -114,7 +127,7 @@ $('sound').onclick=()=>{
 function openPanel(name,title,draw){
   selectSnack(false)
   showing=name
-  band.solo=name==='sax'
+  panel.classList.toggle('jam',name==='sax')
   $('heading').textContent=title
   paintIcon($('panelIcon'),name)
   content.replaceChildren()
@@ -131,13 +144,14 @@ panel.addEventListener('click',e=>{
   if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)panel.close()
 })
 panel.addEventListener('close',()=>{
+  if(showing==='sax')session.close()
   showing=null
-  band.solo=false
+  panel.classList.remove('jam')
   content.replaceChildren()
 })
 $('book').onclick=()=>openPanel('book','どうぶつずかん',showBook)
 $('puzzle').onclick=()=>openPanel('puzzle','ミミの飛び石',stones)
-$('jam').onclick=$('cabin').onclick=()=>openPanel('sax','森のジャズセッション',showJam)
+$('jam').onclick=$('cabin').onclick=()=>openPanel('sax','森のジャズセッション',session.mount)
 $('help').onclick=()=>openPanel('help','森の歩き方',showHelp)
 
 function showBook(root){
@@ -164,64 +178,20 @@ function showBook(root){
     portrait(pic.getContext('2d'),a.id)
     if(!seen.has(a.id))pic.className='shadow'
     el.append(pic,seen.has(a.id)?a.name:'？？？')
-    el.onclick=()=>{select(a);band.chime(a.note)}
+    el.onclick=()=>{select(a);if(band.enabled&&seen.has(a.id))band.playPart(a.id,0,true)}
     $('album').append(el)
   }
   select(friends.find(a=>a.id===lastSeen)||friends[0])
 }
 
-function showJam(root){
-  root.innerHTML=`
-    <div class="stage">
-      <canvas id="player" width="42" height="35"></canvas>
-      <div><b id="chord">${band.playing?'演奏中':'休憩中'}</b><span id="beats"></span></div>
-      <div class="tempo">SWING<br>♩ = 112<br><span id="bar">01 / 08</span></div>
-    </div>
-    <div class="row"><button class="tile" id="backing" aria-pressed="${band.playing}">${band.playing?'伴奏を止める':'伴奏を鳴らす'}</button><button class="tile" id="voice"></button></div>
-    <p>鍵盤を押すと音が出るよ。伴奏に合わせて、自由にソロを吹いてみよう。</p>
-    <div id="keyboard"></div>
-    <p id="musicHelp">最初は「ミ・ソ・ラ」と吹いて１拍休んでみてね。</p>`
-  const player=$('player').getContext('2d')
-  portrait(player,'fox')
-  const choose=()=>{
-    $('voice').textContent=voice==='tenor'?'テナーサックス ⇄':'ピアノ ⇄'
-    $('voice').title='楽器を切り替える'
-  }
-  choose()
-  $('voice').onclick=()=>{voice=voice==='tenor'?'piano':'tenor';choose()}
-  $('backing').onclick=()=>{
-    if(band.playing)band.stop()
-    else if(!band.start())$('musicHelp').textContent='このブラウザでは音を出せません。'
-  }
-  tones.forEach((n,i)=>{
-    const key=document.createElement('button')
-    key.id='k'+i
-    key.innerHTML='<span>'+syllables[i]+'</span><kbd>'+letters[i].toUpperCase()+'</kbd>'
-    label(key,(i>=5?'高い':'')+syllables[i]+'（'+letters[i].toUpperCase()+'）')
-    let release
-    const play=()=>{
-      if(!band.play(n,voice)){$('musicHelp').textContent='このブラウザでは音を出せません。';return}
-      key.classList.add('playing')
-      portrait(player,'fox',1,false,true)
-      clearTimeout(release)
-      release=setTimeout(()=>{
-        key.classList.remove('playing')
-        portrait(player,'fox')
-      },200)
-    }
-    key.addEventListener('pointerdown',e=>{if(e.button===0)play()})
-    key.addEventListener('click',e=>{if(!e.detail)play()})
-    $('keyboard').append(key)
-  })
-}
 function showHelp(root){
   root.innerHTML=`
     <ul class="how">
       <li><canvas data-icon="book"></canvas><p>動物をタップすると図鑑に登録。もう一度タップすると、おしゃべりしてくれるよ。</p></li>
       <li><canvas data-icon="apple"></canvas><p>「おやつ」を選んだら、動物か地面をタップ。おやつを取りにくるよ。</p></li>
-      <li><canvas data-icon="sax"></canvas><p>スピーカーで森の曲をオン・オフ。赤い屋根の小屋のドアからもセッションに入れるよ。</p></li>
+      <li><canvas data-icon="sax"></canvas><p>小屋のドアからジャズセッションへ。６匹のどれかを選んで、鍵盤やパッドをタップ。「原曲」で最初の曲と編成に戻るよ。</p></li>
       <li><canvas data-icon="puzzle"></canvas><p>ウサギと一緒に池を渡ろう。３面をクリアすると、毎回違う並びで遊べるよ。</p></li>
-      <li><canvas data-icon="night"></canvas><p>空のボタンで昼・夕方・夜を切り替え。夜の草むらには、何が光るかな？</p></li>
+      <li><canvas data-icon="night"></canvas><p>森の音楽と景色は端末の時刻で変わるよ。朝５時からスウィング、夕方４時からボサノヴァ、夜７時からバラード。手動で選ぶと、ページを開き直すまでその時間になるよ。</p></li>
     </ul>
     <div class="row"><button class="tile" id="motion"></button></div>
     <p class="note">図鑑とパズルの記録はこのブラウザに保存されます。</p>`
@@ -233,6 +203,7 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
   if(e.key==='Escape'&&snack)selectSnack(false)
   if(!panel.open||showing!=='sax'||e.key.length!==1)return
+  if(e.target.closest('input,select'))return
   const i=letters.indexOf(e.key.toLowerCase())
-  if(i>=0){e.preventDefault();$('k'+i).click()}
+  if(i>=0){e.preventDefault();session.press(i)}
 })

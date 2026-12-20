@@ -1,4 +1,4 @@
-import { portrait } from './art.js?v=43541c8a'
+import { portrait } from './art.js?v=2474b67b'
 
 const banks=[
   [2,4,8,5,6],
