@@ -1,4 +1,4 @@
-import {buildScore,periods,scores,pitches} from './scores.js?v=5de81694'
+import {buildScore,periods,scores,pitches} from './scores.js?v=a203f0d1'
 
 export const parts = [
   {id:'fox',name:'キツネ',instrument:'テナー',voice:'tenor'},
@@ -18,7 +18,7 @@ export function createBand(changed,visual,initial='original') {
   let enabled=false,playing=false,minus=null,fox='tenor'
   let period=initial,tempo=periods[initial].bpm,score=buildScore('theme',0)
   let current=score.beats[0]
-  const hooks=new Set()
+  const pendingBeats=[]
   function init(){
     if(!ctx){
       const Audio=window.AudioContext||window.webkitAudioContext
@@ -39,7 +39,7 @@ export function createBand(changed,visual,initial='original') {
       const harmonics=[0,1,.55,.31,.27,.12,.045,.022,.009]
       reed=ctx.createPeriodicWave(new Float32Array(harmonics.length),Float32Array.from(harmonics))
     }
-    if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+    if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{})
     return true
   }
   function note(n,at,length,vol,voice='piano',bus=master){
@@ -158,9 +158,12 @@ export function createBand(changed,visual,initial='original') {
   function lead(n,at,len,v,bus){
     note(fox==='tenor'?n-12:n,at,len,v,fox,bus)
   }
-  function playPart(id,index,follow=false){
-    if(index<0||index>7||!ids.includes(id)||!enable())return false
-    const at=ctx.currentTime, n=pitches(score,current,follow,id==='bear')[index]
+  function playPart(id,index,follow=id==='bear'){
+    const part=parts.find(p=>p.id===id)
+    if(!part||!Number.isInteger(index))return false
+    const notes=part.pads??pitches(score,current,follow,id==='bear')
+    if(index<0||index>=notes.length||!enable())return false
+    const at=ctx.currentTime, n=notes[index]
     switch(id){
       case 'fox': lead(n,at,.54,.23,master);break
       case 'bear': note(n,at,.64,.36,'bass');break
@@ -239,29 +242,40 @@ export function createBand(changed,visual,initial='original') {
     }
     return [...active]
   }
-  function schedule(){
-    if(!playing||ctx.state!=='running')return
+  // Audio uses the context's clock. A hidden document can get infrequent JS
+  // callbacks, so fill a longer runway and skip all offscreen beat animations.
+  function schedule(redraw=false){
+    clearTimeout(timer)
+    if(!playing)return
+    if(ctx.state!=='running'){
+      timer=setTimeout(schedule,250)
+      return
+    }
     const time=ctx.currentTime
+    const hidden=document.hidden
     if(next<time-.15)next=time+.025
-    while(next<time+.123){
+    const horizon=time+(hidden?3:.123)
+    while(next<horizon){
       const pulse=score.beats[tick%score.beats.length]
       const beat=60/tempo
       const active=arrange(pulse,next,beat)
-      const timerId=setTimeout(()=>{
-        hooks.delete(timerId)
-        if(!playing)return
-        current=pulse
-        visual(pulse,active.filter(id=>id!==minus))
-      },Math.max(0,(next-time)*1000))
-      hooks.add(timerId)
+      pendingBeats.push({at:next,pulse,active})
       tick++
       next+=beat
     }
+    // Catch up once when returning to the tab, without replaying old beats.
+    let due
+    while(pendingBeats.length&&pendingBeats[0].at<=time+.001)due=pendingBeats.shift()
+    if(due)current=due.pulse
+    if(!hidden&&(due||redraw)){
+      visual(current,due?due.active.filter(id=>id!==minus):[])
+    }
+    const untilBeat=pendingBeats.length?(pendingBeats[0].at-time)*1000:46
+    timer=setTimeout(schedule,hidden?500:Math.max(4,Math.min(46,untilBeat)))
   }
   function release(){
-    clearInterval(timer)
-    hooks.forEach(id=>clearTimeout(id))
-    hooks.clear()
+    clearTimeout(timer)
+    pendingBeats.length=0
     if(group){
       const old=group
       old.gain.setTargetAtTime(0,ctx.currentTime,.017)
@@ -284,7 +298,6 @@ export function createBand(changed,visual,initial='original') {
     tick=current.tick
     next=ctx.currentTime+.052
     schedule()
-    timer=setInterval(schedule,46)
   }
   function stop(){
     playing=false
@@ -335,11 +348,19 @@ export function createBand(changed,visual,initial='original') {
   function chime(...keys){
     if(enabled)keys.forEach((n,i)=>note(n+score.shift,ctx.currentTime+.083*i,.36,.112))
   }
-  function hide(){if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{})}
-  function show(){if(ctx&&enabled&&ctx.state==='suspended')ctx.resume().catch(()=>{})}
-  document.addEventListener('visibilitychange',()=>document.hidden?hide():show())
-  window.addEventListener('pagehide',hide)
-  window.addEventListener('pageshow',show)
+  function syncPlayback(){
+    if(!ctx||!enabled)return
+    if(!document.hidden)init()
+    if(playing)schedule(true)
+  }
+  document.addEventListener('visibilitychange',syncPlayback)
+  // Only navigation away from the page suspends sound. Switching tabs or
+  // minimizing the window changes visibility without leaving this page.
+  window.addEventListener('pagehide',()=>{
+    clearTimeout(timer)
+    if(ctx?.state==='running')ctx.suspend().catch(()=>{})
+  })
+  window.addEventListener('pageshow',syncPlayback)
   return {
     enable,start,stop,configure,playPart,chime,take,
     get period(){return period},get tempo(){return tempo},get score(){return score},

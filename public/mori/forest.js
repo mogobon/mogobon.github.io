@@ -1,8 +1,8 @@
 import {drawLogo,paintIcon,portrait} from './art.js?v=2474b67b'
 import {createWorld,friends} from './world.js?v=6fe69263'
-import {createBand} from './jazz.js?v=b19de0aa'
-import {periods,tones,letters} from './scores.js?v=5de81694'
-import {createSession} from './session.js?v=94ef2ecf'
+import {createBand} from './jazz.js?v=75d6092c'
+import {periods,tones} from './scores.js?v=a203f0d1'
+import {createSession} from './session.js?v=77ed9670'
 import {createStones} from './stones.js?v=32ae3140'
 
 const $ = id=>document.getElementById(id)
@@ -202,8 +202,9 @@ function showHelp(root){
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
   if(e.key==='Escape'&&snack)selectSnack(false)
-  if(!panel.open||showing!=='sax'||e.key.length!==1)return
-  if(e.target.closest('input,select'))return
-  const i=letters.indexOf(e.key.toLowerCase())
-  if(i>=0){e.preventDefault();session.press(i)}
+  if(!panel.open||showing!=='sax'||e.isComposing)return
+  if(e.target.closest('input:not([type=checkbox]),select,textarea,[contenteditable]'))return
+  const letter=/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase()
+    :e.code==='Semicolon'?';':e.key.toLowerCase()
+  if(letter.length===1&&session.playKey(letter))e.preventDefault()
 })

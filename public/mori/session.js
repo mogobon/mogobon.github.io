@@ -1,6 +1,6 @@
 import {portrait,paintIcon} from './art.js?v=2474b67b'
-import {parts} from './jazz.js?v=b19de0aa'
-import {keys,periods,scores,keyText,noteName,pitches,letters} from './scores.js?v=5de81694'
+import {parts} from './jazz.js?v=75d6092c'
+import {keys,periods,scores,keyText,noteName,pitches,pianoKeys,padKeys} from './scores.js?v=a203f0d1'
 
 const $=id=>document.getElementById(id)
 const pad=n=>String(n).padStart(2,'0')
@@ -9,9 +9,10 @@ const pressed=(el,value)=>el.setAttribute('aria-pressed',String(value))
 // Keep the session state when the player goes outside. The forest and the piano
 // share one transport, so opening the window never starts a second backing track.
 export function createSession(band,setPeriod){
-  let player=parts[0],follow=false,minus=false,opened=false
+  let player=parts[0],follow=false,bassFollow=true,minus=false,opened=false
+  let layout=''
+  const following=()=>player.id==='bear'?bassFollow:follow
   const release=new Map()
-  const keyHints=['ド','レ','ミ','ソ','ラ','ド','レ','ミ']
   function mount(root){
     root.innerHTML=`
       <div class="music-selects">
@@ -72,6 +73,7 @@ export function createSession(band,setPeriod){
         if(id==='original'){
           player=parts[0]
           follow=false
+          bassFollow=true
           minus=false
           $('minus').checked=false
         }
@@ -105,17 +107,36 @@ export function createSession(band,setPeriod){
       band.take(minus?player.id:null)
     }
     band.take(minus?player.id:null)
-    $('follow').onclick=()=>{follow=!follow;renderKeys()}
-    for(let i=0;i<8;i++){
+    $('follow').onclick=()=>{
+      if(player.id==='bear')bassFollow=!bassFollow
+      else follow=!follow
+      renderKeys()
+    }
+    layout=''
+    refresh()
+  }
+  function setLayout(letters){
+    if(letters===layout)return
+    layout=letters
+    const keyboard=$('keyboard')
+    keyboard.replaceChildren()
+    keyboard.classList.toggle('chromatic',letters===pianoKeys)
+    let column=0
+    for(let i=0;i<letters.length;i++){
       const key=document.createElement('button')
       key.id='k'+i
       key.innerHTML='<span id="sound-'+i+'"></span><kbd>'+letters[i].toUpperCase()+'</kbd>'
+      if(letters===pianoKeys){
+        // Black keys straddle the seam of the adjacent white keys.
+        const black='wetyuop'.includes(letters[i])
+        key.classList.toggle('black',black)
+        key.style.gridColumn=black?column+' / span 2':String(++column)
+      }
       key.addEventListener('pointerdown',e=>{if(e.button===0)press(i)})
       // Keyboard and accessibility activations do not have a pointer click count.
       key.addEventListener('click',e=>{if(e.detail===0)press(i)})
-      $('keyboard').append(key)
+      keyboard.append(key)
     }
-    refresh()
   }
   function noAudio(){$('musicHelp').textContent='このブラウザでは音を出せません。'}
   function close(){
@@ -124,25 +145,36 @@ export function createSession(band,setPeriod){
     release.forEach(timer=>clearTimeout(timer))
     release.clear()
   }
+  function afterFlash(el,ms,reset){
+    clearTimeout(release.get(el))
+    release.set(el,setTimeout(()=>{
+      release.delete(el)
+      reset()
+    },ms))
+  }
   function press(i){
-    if(!opened||i<0||i>=8)return
-    if(!band.playPart(player.id,i,follow)){noAudio();return}
+    if(!opened||i<0||i>=layout.length)return
+    if(!band.playPart(player.id,i,following())){noAudio();return}
     const key=$('k'+i)
     key.classList.add('playing')
-    clearTimeout(release.get(key))
-    release.set(key,setTimeout(()=>key.classList.remove('playing'),170))
+    afterFlash(key,170,()=>key.classList.remove('playing'))
     bounce(player.id,true)
+  }
+  function playKey(letter){
+    const i=layout.indexOf(letter)
+    if(!opened||i<0)return false
+    press(i)
+    return true
   }
   function bounce(id,manual=false){
     const button=$('play-'+id)
     const ctx=$('pet-'+id).getContext('2d')
     portrait(ctx,id,1,false,manual)
     button.classList.add('on-beat')
-    clearTimeout(release.get(button))
-    release.set(button,setTimeout(()=>{
+    afterFlash(button,manual?215:132,()=>{
       portrait(ctx,id)
       button.classList.remove('on-beat')
-    },manual?215:132))
+    })
   }
   function drawPlayer(){
     const isFox=player.id==='fox'
@@ -163,21 +195,24 @@ export function createSession(band,setPeriod){
   function renderKeys(){
     const {score,current}=band
     const bass=player.id==='bear'
-    const canFollow=!player.pads&&!bass
-    const ns=pitches(score,current,follow,bass)
-    const inC=score.key===0&&!score.preset.minor&&!follow&&!bass
-    $('follow').hidden=!canFollow
-    $('follow').textContent=follow?'コードに追従 ✓':'コードに追従'
-    pressed($('follow'),follow)
+    const onChord=following()
+    const ns=player.pads?null:pitches(score,current,onChord,bass)
+    $('follow').hidden=!!player.pads
+    $('follow').textContent=onChord?'コードに追従 ✓':'コードに追従'
+    pressed($('follow'),onChord)
+    setLayout(player.pads||onChord?padKeys:pianoKeys)
     $('keyboard').classList.toggle('pads',!!player.pads)
-    for(let i=0;i<8;i++){
-      const sound=player.pads?.[i]??(inC?keyHints[i]:noteName(ns[i],score,current.part,i,follow||bass))
+    $('keyboard').setAttribute('aria-label',player.pads?'演奏パッド':onChord?'コードの構成音':'半音鍵盤')
+    for(let i=0;i<layout.length;i++){
+      const sound=player.pads?.[i]??noteName(ns[i],score,current.part,i,onChord)
       $('sound-'+i).textContent=sound
       const label=player.pads?sound:sound+String(Math.floor(ns[i]/12)-(player.id==='fox'&&band.fox==='tenor'?2:1))
-      $('k'+i).setAttribute('aria-label',label+'（'+letters[i].toUpperCase()+'）')
+      const shortcut=layout[i].toUpperCase()
+      $('k'+i).setAttribute('aria-label',label+'（'+shortcut+'）')
+      $('k'+i).setAttribute('aria-keyshortcuts',shortcut)
     }
-    $('musicHelp').textContent=({
-      fox:follow?'今のコードの音でソロを弾いてみよう。':'鍵盤をタップ、または A S D F G H J K で演奏。',
+    $('musicHelp').textContent=layout===pianoKeys?'白鍵は A の列、黒鍵は W E・T Y U・O P。':({
+      fox:'今のコードの音でソロを弾いてみよう。',
       bear:'今のコードのルートから２オクターブ分の和音構成音。',
       rabbit:'表示中のコードを、弾き方を変えて鳴らそう。',
       bird:'低音と高音を交互に。４拍目にスラップを入れてみよう。',
@@ -221,7 +256,7 @@ export function createSession(band,setPeriod){
       if(highlighted)highlighted.classList.remove('now-playing')
       highlighted=cell
       cell.classList.add('now-playing')
-      if(follow||player.id==='bear')renderKeys()
+      if(!player.pads&&following())renderKeys()
     }
   }
   function refresh(){
@@ -241,5 +276,5 @@ export function createSession(band,setPeriod){
     beat(band.current)
     renderKeys()
   }
-  return {mount,refresh,beat,press,close}
+  return {mount,refresh,beat,playKey,close}
 }
