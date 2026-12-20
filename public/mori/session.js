@@ -1,5 +1,5 @@
 import {portrait,paintIcon} from './art.js?v=2474b67b'
-import {parts} from './jazz.js?v=210b4db7'
+import {parts} from './jazz.js?v=b19de0aa'
 import {keys,periods,scores,keyText,noteName,pitches,letters} from './scores.js?v=5de81694'
 
 const $=id=>document.getElementById(id)
@@ -97,6 +97,7 @@ export function createSession(band,setPeriod){
     $('voice').onclick=()=>{
       band.fox=band.fox==='tenor'?'piano':'tenor'
       drawPlayer()
+      renderKeys()
     }
     $('minus').checked=minus
     $('minus').onchange=()=>{

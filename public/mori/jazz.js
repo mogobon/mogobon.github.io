@@ -264,7 +264,7 @@ export function createBand(changed,visual,initial='original') {
     hooks.clear()
     if(group){
       const old=group
-      old.gain.setTargetAtTime(0,ctx.currentTime,.014)
+      old.gain.setTargetAtTime(0,ctx.currentTime,.017)
       setTimeout(()=>old.disconnect(),240)
       group=null
       channels=null

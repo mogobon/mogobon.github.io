@@ -1,8 +1,8 @@
 import {drawLogo,paintIcon,portrait} from './art.js?v=2474b67b'
 import {createWorld,friends} from './world.js?v=6fe69263'
-import {createBand} from './jazz.js?v=210b4db7'
+import {createBand} from './jazz.js?v=b19de0aa'
 import {periods,tones,letters} from './scores.js?v=5de81694'
-import {createSession} from './session.js?v=e3da342b'
+import {createSession} from './session.js?v=94ef2ecf'
 import {createStones} from './stones.js?v=32ae3140'
 
 const $ = id=>document.getElementById(id)
