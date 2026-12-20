@@ -237,6 +237,13 @@ function App() {
                 <span>GitHub</span>
               </a>
             </li>
+            <li>
+              <a href="/mori/"
+                 class="flex items-center gap-3 p-3 rounded-lg bg-green-500 active:bg-green-600 focus:bg-green-600 transition-all duration-300 text-white shadow-md">
+                <i class="fas fa-tree text-xl w-8" aria-hidden="true"></i>
+                <span>もごぼんの森</span>
+              </a>
+            </li>
           </ul>
         </section>
         
