@@ -1,4 +1,4 @@
-import { icon, portrait } from './art.js'
+import { icon, portrait } from './art.js?v=43541c8a'
 
 export const friends = [
   {id:'fox', name:'キツネ', title:'テナー吹きのコン', info:'小屋の窓を開けて、山びこと交互に４小節ずつ吹くのが日課。', hint:'小道で緑のスカーフが揺れている。', line:['次の４小節、どうぞ！','ソロ、聴いてく？','今日はよく鳴るなあ'], note:62, scale:1.08,

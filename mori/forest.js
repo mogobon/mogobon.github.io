@@ -1,7 +1,7 @@
-import {drawLogo,paintIcon,portrait} from './art.js'
-import {createWorld,friends} from './world.js'
-import {createBand,tones,letters,syllables} from './jazz.js'
-import {createStones} from './stones.js'
+import {drawLogo,paintIcon,portrait} from './art.js?v=43541c8a'
+import {createWorld,friends} from './world.js?v=88c28243'
+import {createBand,tones,letters,syllables} from './jazz.js?v=e242694b'
+import {createStones} from './stones.js?v=d3f653cb'
 
 const $ = id=>document.getElementById(id)
 const panel=$('panel'), content=$('content'), count=$('count')
