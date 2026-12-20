@@ -101,6 +101,7 @@ $('time').onclick=()=>{
   const ids=['day','dusk','night'],names=['昼','夕方','夜']
   const n=(ids.indexOf($('forest').dataset.time)+1)%3
   $('forest').dataset.time=ids[n]
+  drawLogo($('title'),ids[n]==='night')
   paintIcon($('time').firstElementChild,ids[n])
   label($('time'),names[n]+'から'+names[(n+1)%3]+'にする')
   world.refresh()

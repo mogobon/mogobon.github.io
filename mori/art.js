@@ -288,7 +288,7 @@ const capitals = {
   S:'01111 10000 10000 01110 00001 00001 11110',
   T:'11111 00100 00100 00100 00100 00100 00100'
 }
-export function drawLogo(c) {
+export function drawLogo(c, night=false) {
   c.width=260
   c.height=66
   const ctx=c.getContext('2d')
@@ -316,20 +316,22 @@ export function drawLogo(c) {
   ctx.drawImage(icon('star'),244,13)
   ctx.drawImage(icon('star'),240,36,7,7)
   const caption='MOGOBON FOREST'
+  const foreground=night?'#fff4b4':ink
+  const shade=night?'#081536':'#ffedc5'
   ;[...caption].forEach((ch,k)=>{
     const gl=capitals[ch]
     if(!gl) return
     gl.split(' ').forEach((row,y)=>{
       for(let x=0;x<5;x++)if(row[x]==='1'){
-        ctx.fillStyle='#ffedc5'
+        ctx.fillStyle=shade
         ctx.fillRect(76+8*k+x,57+y,1,1)
-        ctx.fillStyle=ink
+        ctx.fillStyle=foreground
         ctx.fillRect(76+8*k+x,56+y,1,1)
       }
     })
   })
   for(const x of [44,191]){
-    ctx.fillStyle=ink
+    ctx.fillStyle=foreground
     ctx.fillRect(x,59,25,1)
     ctx.fillRect(x===44?x:x+22,58,3,3)
   }
