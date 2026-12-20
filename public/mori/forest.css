@@ -39,6 +39,7 @@ canvas { display: block; pointer-events: none; image-rendering: pixelated }
 [data-time=night] .animal canvas { filter: brightness(.89) saturate(.95) }
 h1 { position: absolute; top: 7.8%; width: min(43vw, 69vh, 760px); left: 50%; transform: translateX(-50%); pointer-events: none }
 #title { width: 100%; height: auto; filter: drop-shadow(0 4px 0 #402d2633) }
+#forest:has(#title:not([width])) :is(nav > div, #tools, .home canvas) { display: none }
 nav, #tools { position: absolute; z-index: 5; display: flex; pointer-events: none }
 nav {
   left: max(var(--pad), env(safe-area-inset-left)); right: max(var(--pad),env(safe-area-inset-right));
