@@ -601,6 +601,96 @@ nxt <span class="token operator">=</span> np<span class="token punctuation">.</s
 <p>今後DPを実装するときは、漸化式を書いた後、以下を順に確認する。</p>
 <p><strong>① 左辺の状態の意味 → ② その状態が存在する必要十分条件 → ③ 右辺が計算済みとなる順序 → ④ Pythonのrangeと境界の等号 → ⑤ 小さい全区間テスト</strong></p>
 <p>今回の学びは「Sparse Tableのテンプレートを覚えた」ということ以上に、<strong>数学的に定義した状態を、正しいループ順序と添字範囲に落とし込むための考え方</strong>を掴み直したことだと思う。</p>
+<h2>11. 応用例：ABC189 C - Mandarin Orange</h2>
+<ul>
+<li><a href="https://atcoder.jp/contests/abc189/tasks/abc189_c">問題</a></li>
+<li><a href="https://atcoder.jp/contests/abc189/editorial/592">公式解説</a></li>
+</ul>
+<h3>区間最小値の問題に帰着する</h3>
+<p>連続する皿から同じ個数のみかんを取る。半開区間 $[l,r)$ を固定すると、各皿から取れる個数の最大値は区間の最小値である。したがって、求める答えは次のように表せる（0-indexed）。</p>
+<div class="math-block">
+$$
+\max_{0\le l\lt r\le N}
+\left((r-l)\min_{l\le i\lt r} A_i\right)
+$$
+</div>
+<p>この式から、全区間を列挙して区間最小値を取得すればよいと分かる。実際に解いたときは、区間minという構造からSegTreeとSparseTableを思い浮かべ、SparseTableを選んだ。</p>
+<h3>なぜSegTreeではなくSparseTableなのか？</h3>
+<p>制約は $N\le 10^4$、制限時間は1.5秒。全区間の個数は、</p>
+<div class="math-block">
+$$
+\frac{N(N+1)}{2}
+=50{,}005{,}000\qquad(N=10^4)
+$$
+</div>
+<p>となる。この約5000万回の区間クエリに対し、1回あたりの計算量が大きく影響する。</p>
+<table>
+<thead>
+<tr>
+<th>データ構造・方法</th>
+<th style="text-align:right">前計算</th>
+<th style="text-align:right">区間min取得</th>
+<th style="text-align:right">全体の計算量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SegTree</td>
+<td style="text-align:right">$O(N)$</td>
+<td style="text-align:right">$O(\log N)$</td>
+<td style="text-align:right">$O(N^2\log N)$</td>
+</tr>
+<tr>
+<td>SparseTable</td>
+<td style="text-align:right">$O(N\log N)$</td>
+<td style="text-align:right">$O(1)$</td>
+<td style="text-align:right">$O(N^2)$</td>
+</tr>
+<tr>
+<td>最小値の逐次更新</td>
+<td style="text-align:right">不要</td>
+<td style="text-align:right">$O(1)$（右端を1つ伸ばす場合）</td>
+<td style="text-align:right">$O(N^2)$</td>
+</tr>
+</tbody>
+</table>
+<p>公式解説でも、全区間をSegTreeで取得する方法はTLEとなり、SparseTableを使う方法なら解けると説明されている。今回の配列は更新されず、区間の集約演算は冪等なminなので、SparseTableの性質がそのまま活きる。</p>
+<h3>SparseTableによる実装</h3>
+<p>9章のSparseTableクラスをそのまま利用できる。</p>
+<pre class="language-python"><code class="language-python">N <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+A <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span><span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+st <span class="token operator">=</span> SparseTable<span class="token punctuation">(</span>A<span class="token punctuation">)</span>
+ans <span class="token operator">=</span> <span class="token number">0</span>
+<span class="token keyword">for</span> l <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">for</span> r <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>l <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span> N <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        ans <span class="token operator">=</span> <span class="token builtin">max</span><span class="token punctuation">(</span>ans<span class="token punctuation">,</span> st<span class="token punctuation">.</span>prod<span class="token punctuation">(</span>l<span class="token punctuation">,</span> r<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token punctuation">(</span>r <span class="token operator">-</span> l<span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token keyword">print</span><span class="token punctuation">(</span>ans<span class="token punctuation">)</span>
+</code></pre>
+<p>各区間の最小値の取得は定数時間なので、全体で $O(N^2)$ 時間、$O(N\log N)$ メモリ。ただし、約5000万回のクエリは定数倍の影響も大きいため、実装や言語によって実行時間は変わる。</p>
+<h3>さらに、区間の列挙順序に注目する</h3>
+<p>今回のクエリは任意の順序で与えられるわけではない。左端を固定し、右端を1つずつ伸ばす順序で列挙できる。</p>
+<div class="math-block">
+$$
+m_{l,r+1}=\min(m_{l,r},A_r)
+$$
+</div>
+<p>直前の区間の最小値さえ管理していれば、次の区間の最小値も定数時間で取得できる。SparseTableの前計算すら不要である。</p>
+<pre class="language-python"><code class="language-python">N <span class="token operator">=</span> <span class="token builtin">int</span><span class="token punctuation">(</span><span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+A <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span><span class="token builtin">map</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">,</span> <span class="token builtin">input</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>split<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+ans <span class="token operator">=</span> <span class="token number">0</span>
+<span class="token keyword">for</span> l <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>N<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    m <span class="token operator">=</span> A<span class="token punctuation">[</span>l<span class="token punctuation">]</span>
+    <span class="token keyword">for</span> r <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>l<span class="token punctuation">,</span> N<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        m <span class="token operator">=</span> <span class="token builtin">min</span><span class="token punctuation">(</span>m<span class="token punctuation">,</span> A<span class="token punctuation">[</span>r<span class="token punctuation">]</span><span class="token punctuation">)</span>
+        ans <span class="token operator">=</span> <span class="token builtin">max</span><span class="token punctuation">(</span>ans<span class="token punctuation">,</span> m <span class="token operator">*</span> <span class="token punctuation">(</span>r <span class="token operator">-</span> l <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token keyword">print</span><span class="token punctuation">(</span>ans<span class="token punctuation">)</span>
+</code></pre>
+<p>この方法も $O(N^2)$ 時間で、入力配列以外の追加メモリは $O(1)$ である。なお、単調スタックを用いると $O(N)$ でも解ける。</p>
+<p><strong>学び：区間minが必要だと分かったら、配列の更新の有無・クエリ回数・クエリの順序を確認する。</strong> 同じ区間minでも、SegTreeとSparseTableではクエリ単位の計算量が異なる。また、クエリの順序を自分で決められる場合、管理すべき情報を1変数に圧縮できることもある。</p>
 
     <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
   </div>
