@@ -314,12 +314,13 @@ nav > div { display: flex; gap: clamp(8px, 1vw, 14px) }
   line-height: 1.12; white-space: nowrap; touch-action: none;
 }
 #keyboard.chromatic .black {
-  z-index: 1; place-self: start center; width: 33%; min-width: 24px; height: var(--black);
+  z-index: 1; place-self: start center; width: 36%; min-width: 24px; height: var(--black);
   color: #fff7df; background: #312729; border: 2px solid #20191d; padding-bottom: 7px;
-  font-size: clamp(11px,2.2vw,15px); gap: 5px; border-radius: 0 0 5px 5px;
+  font-size: clamp(11px,2vw,15px); gap: 5px; border-radius: 0 0 5px 5px;
   box-shadow: inset 0 -5px #171319, inset 0 -8px #504042, 0 2px 0 #341e173d;
 }
 #keyboard.chromatic .black kbd { color: #ffd780 }
+#keyboard.chromatic .black .long-note { letter-spacing: -.055em; transform: scaleX(.87) }
 #keyboard.chromatic .black:is(.playing,:active) {
   background: #835124; color: white; box-shadow: inset 0 -3px #43261c;
 }
@@ -380,6 +381,7 @@ nav > div { display: flex; gap: clamp(8px, 1vw, 14px) }
   #keyboard.chromatic button { font-size: clamp(11px,3.3vw,15px) }
   #keyboard.chromatic kbd { font-size: 12px }
   #keyboard.chromatic .black span { letter-spacing: -.04em; transform: scaleX(.86) }
+  #keyboard.chromatic .black .long-note { transform: scaleX(.7) }
   #keyboard.pads button { font-size: clamp(11px,3.25vw,14px) }
   #keyboard.pads kbd { display: none }
   #chart { grid-template-columns: repeat(2,minmax(0,1fr)) }

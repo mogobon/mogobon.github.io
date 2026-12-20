@@ -2,7 +2,7 @@ import {drawLogo,paintIcon,portrait} from './art.js?v=2474b67b'
 import {createWorld,friends} from './world.js?v=6fe69263'
 import {createBand} from './jazz.js?v=75d6092c'
 import {periods,tones} from './scores.js?v=a203f0d1'
-import {createSession} from './session.js?v=77ed9670'
+import {createSession} from './session.js?v=2fd2d90d'
 import {createStones} from './stones.js?v=32ae3140'
 
 const $ = id=>document.getElementById(id)
@@ -203,7 +203,10 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
   if(e.key==='Escape'&&snack)selectSnack(false)
   if(!panel.open||showing!=='sax'||e.isComposing)return
-  if(e.target.closest('input:not([type=checkbox]),select,textarea,[contenteditable]'))return
+  // A closed tune/key selector can still have focus. Letters should play
+  // notes there, while arrows and an open menu keep their native behaviour.
+  if(e.target.closest('input:not([type=checkbox]),textarea,[contenteditable]'))return
+  if(e.target.tagName==='SELECT'&&CSS.supports('selector(select:open)')&&e.target.matches(':open'))return
   const letter=/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase()
     :e.code==='Semicolon'?';':e.key.toLowerCase()
   if(letter.length===1&&session.playKey(letter))e.preventDefault()

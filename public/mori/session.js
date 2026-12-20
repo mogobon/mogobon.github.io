@@ -205,7 +205,9 @@ export function createSession(band,setPeriod){
     $('keyboard').setAttribute('aria-label',player.pads?'演奏パッド':onChord?'コードの構成音':'半音鍵盤')
     for(let i=0;i<layout.length;i++){
       const sound=player.pads?.[i]??noteName(ns[i],score,current.part,i,onChord)
-      $('sound-'+i).textContent=sound
+      const caption=$('sound-'+i)
+      caption.textContent=sound
+      caption.classList.toggle('long-note',layout===pianoKeys&&sound.length>2)
       const label=player.pads?sound:sound+String(Math.floor(ns[i]/12)-(player.id==='fox'&&band.fox==='tenor'?2:1))
       const shortcut=layout[i].toUpperCase()
       $('k'+i).setAttribute('aria-label',label+'（'+shortcut+'）')
