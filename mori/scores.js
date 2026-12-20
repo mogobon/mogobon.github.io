@@ -45,7 +45,10 @@ export const periods={
   dusk:{name:'夕',bpm:88,swing:.5,style:'BOSSA',scene:'dusk'},
   night:{name:'夜',bpm:68,swing:.56,style:'BALLAD',scene:'night'}
 }
-export const letters='asdfghjk'
+// Physical piano keys in semitone order, with W between A and S.
+export const pianoKeys='awsedftgyhujkolp;'
+export const padKeys='asdfghjk'
+const solfege='ド ド♯ レ レ♯ ミ ファ ファ♯ ソ ソ♯ ラ ラ♯ シ'.split(' ')
 export const tones=[60,62,64,67,69,72,74,76]
 export const mod=n=>(n%12+12)%12
 const flats='C D♭ D E♭ E F G♭ G A♭ A B♭ B'.split(' ')
@@ -72,9 +75,13 @@ export function noteName(n,score,part,i,onChord){
     const step=[0,2,4,part.degrees[3]===9&&part.suffix!=='°7'?5:6][i%4]
     return spell(n,part.rootName,step)
   }
-  const source=score.preset.minor?minorKeys:keys
-  const degrees=score.preset.minor?[0,2,3,4,6]:[0,1,2,4,5]
-  return spell(n,source[score.key],degrees[i%5])
+  const {key,preset}=score
+  if(key===0&&!preset.minor)return solfege[mod(n)]
+  const scaleNotes=preset.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11]
+  const degree=scaleNotes.indexOf(mod(n-key))
+  if(degree>=0)return spell(n,(preset.minor?minorKeys:keys)[key],degree)
+  const useSharps=(preset.minor?[1,4,6,8,9,11]:[2,4,6,7,9,11]).includes(key)
+  return (useSharps?sharps:flats)[mod(n)]
 }
 const spellings={
   'maj7':[0,4,7,11], 'maj9':[0,4,7,11,14], '6':[0,4,7,9], '6/9':[0,4,7,9,14],
@@ -176,15 +183,13 @@ export function buildScore(id,key){
   return {id,key,shift,preset,beats,bars}
 }
 
-// Concert pitch. By default melodic keys follow the chosen key; for fast modulations
-// use chord tones, which are always displayed from low to high.
+// The free keyboard transposes as one unit. Only follow mode changes with each chord.
 export function pitches(score,pulse,follow=false,bass=false){
   const {part}=pulse
-  if(bass||follow){
+  if(follow){
     const base=bass?part.bass:register(part.root,56)
-    return Array.from({length:8},(_,i)=>base+part.degrees[i%4]+12*Math.floor(i/4))
+    return Array.from(padKeys,(_,i)=>base+part.degrees[i%4]+12*Math.floor(i/4))
   }
-  const minor=score.preset.minor
-  const base=register(score.key,55)
-  return (minor?[0,3,5,7,10,12,15,17]:[0,2,4,7,9,12,14,16]).map(n=>base+n)
+  const base=register(score.key,bass?31:55)
+  return Array.from(pianoKeys,(_,i)=>base+i)
 }
