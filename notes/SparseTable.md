@@ -495,3 +495,92 @@ class SparseTable:
 **① 左辺の状態の意味 → ② その状態が存在する必要十分条件 → ③ 右辺が計算済みとなる順序 → ④ Pythonのrangeと境界の等号 → ⑤ 小さい全区間テスト**
 
 今回の学びは「Sparse Tableのテンプレートを覚えた」ということ以上に、**数学的に定義した状態を、正しいループ順序と添字範囲に落とし込むための考え方**を掴み直したことだと思う。
+
+
+## 11. 応用例：ABC189 C - Mandarin Orange
+
+- [問題](https://atcoder.jp/contests/abc189/tasks/abc189_c)
+- [公式解説](https://atcoder.jp/contests/abc189/editorial/592)
+
+### 区間最小値の問題に帰着する
+
+連続する皿から同じ個数のみかんを取る。半開区間 $[l,r)$ を固定すると、各皿から取れる個数の最大値は区間の最小値である。したがって、求める答えは次のように表せる（0-indexed）。
+
+<div class="math-block">
+$$
+\max_{0\le l\lt r\le N}
+\left((r-l)\min_{l\le i\lt r} A_i\right)
+$$
+</div>
+
+この式から、全区間を列挙して区間最小値を取得すればよいと分かる。実際に解いたときは、区間minという構造からSegTreeとSparseTableを思い浮かべ、SparseTableを選んだ。
+
+### なぜSegTreeではなくSparseTableなのか？
+
+制約は $N\le 10^4$、制限時間は1.5秒。全区間の個数は、
+
+<div class="math-block">
+$$
+\frac{N(N+1)}{2}
+=50{,}005{,}000\qquad(N=10^4)
+$$
+</div>
+
+となる。この約5000万回の区間クエリに対し、1回あたりの計算量が大きく影響する。
+
+| データ構造・方法 | 前計算 | 区間min取得 | 全体の計算量 |
+|---|---:|---:|---:|
+| SegTree | $O(N)$ | $O(\log N)$ | $O(N^2\log N)$ |
+| SparseTable | $O(N\log N)$ | $O(1)$ | $O(N^2)$ |
+| 最小値の逐次更新 | 不要 | $O(1)$（右端を1つ伸ばす場合） | $O(N^2)$ |
+
+公式解説でも、全区間をSegTreeで取得する方法はTLEとなり、SparseTableを使う方法なら解けると説明されている。今回の配列は更新されず、区間の集約演算は冪等なminなので、SparseTableの性質がそのまま活きる。
+
+### SparseTableによる実装
+
+9章のSparseTableクラスをそのまま利用できる。
+
+~~~python
+N = int(input())
+A = list(map(int, input().split()))
+
+st = SparseTable(A)
+ans = 0
+for l in range(N):
+    for r in range(l + 1, N + 1):
+        ans = max(ans, st.prod(l, r) * (r - l))
+
+print(ans)
+~~~
+
+各区間の最小値の取得は定数時間なので、全体で $O(N^2)$ 時間、$O(N\log N)$ メモリ。ただし、約5000万回のクエリは定数倍の影響も大きいため、実装や言語によって実行時間は変わる。
+
+### さらに、区間の列挙順序に注目する
+
+今回のクエリは任意の順序で与えられるわけではない。左端を固定し、右端を1つずつ伸ばす順序で列挙できる。
+
+<div class="math-block">
+$$
+m_{l,r+1}=\min(m_{l,r},A_r)
+$$
+</div>
+
+直前の区間の最小値さえ管理していれば、次の区間の最小値も定数時間で取得できる。SparseTableの前計算すら不要である。
+
+~~~python
+N = int(input())
+A = list(map(int, input().split()))
+
+ans = 0
+for l in range(N):
+    m = A[l]
+    for r in range(l, N):
+        m = min(m, A[r])
+        ans = max(ans, m * (r - l + 1))
+
+print(ans)
+~~~
+
+この方法も $O(N^2)$ 時間で、入力配列以外の追加メモリは $O(1)$ である。なお、単調スタックを用いると $O(N)$ でも解ける。
+
+**学び：区間minが必要だと分かったら、配列の更新の有無・クエリ回数・クエリの順序を確認する。** 同じ区間minでも、SegTreeとSparseTableではクエリ単位の計算量が異なる。また、クエリの順序を自分で決められる場合、管理すべき情報を1変数に圧縮できることもある。
