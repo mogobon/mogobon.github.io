@@ -6,13 +6,15 @@
   <meta name="theme-color" content="#174e39">
   <meta name="description" content="動物たちと遊べる、もごぼんの森。おやつをあげたり、ジャズを演奏したり、池のパズルを解いたり。">
   <title>もごぼんの森</title>
-  <link rel="stylesheet" href="./forest.css?v=308b82bb">
+  <link rel="stylesheet" href="./forest.css?v=f0497178">
   <link rel="icon" href="./sprout.svg" type="image/svg+xml">
-  <link rel="modulepreload" href="./art.js?v=43541c8a">
-  <link rel="modulepreload" href="./world.js?v=88c28243">
-  <link rel="modulepreload" href="./jazz.js?v=e242694b">
-  <link rel="modulepreload" href="./stones.js?v=d3f653cb">
-  <script type="module" src="./forest.js?v=e0b7b2a9"></script>
+  <link rel="modulepreload" href="./art.js?v=2474b67b">
+  <link rel="modulepreload" href="./world.js?v=6fe69263">
+  <link rel="modulepreload" href="./scores.js?v=5de81694">
+  <link rel="modulepreload" href="./session.js?v=e3da342b">
+  <link rel="modulepreload" href="./jazz.js?v=210b4db7">
+  <link rel="modulepreload" href="./stones.js?v=32ae3140">
+  <script type="module" src="./forest.js?v=adc5e439"></script>
 </head>
 <body>
   <main id="forest" data-time="day">
@@ -26,7 +28,7 @@
     <nav aria-label="森のメニュー">
       <a class="tile home" href="/"><canvas data-icon="back"></canvas>ホーム</a>
       <div>
-        <button class="tile square" id="time" aria-label="昼から夕方にする" title="昼から夕方にする"><canvas data-icon="day"></canvas></button>
+        <button class="tile square" id="time" aria-label="朝から夕方にする" title="朝から夕方にする"><canvas data-icon="day"></canvas></button>
         <button class="tile square" id="sound" aria-label="音を出す" aria-pressed="false" title="音を出す"><canvas data-icon="mute"></canvas></button>
         <button class="tile square" id="help" aria-label="遊び方" title="遊び方"><canvas data-icon="help"></canvas></button>
       </div>

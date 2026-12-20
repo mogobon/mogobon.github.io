@@ -1,17 +1,17 @@
-import { icon, portrait } from './art.js?v=43541c8a'
+import { icon, portrait } from './art.js?v=2474b67b'
 
 export const friends = [
-  {id:'fox', name:'キツネ', title:'テナー吹きのコン', info:'小屋の窓を開けて、山びこと交互に４小節ずつ吹くのが日課。', hint:'小道で緑のスカーフが揺れている。', line:['次の４小節、どうぞ！','ソロ、聴いてく？','今日はよく鳴るなあ'], note:62, scale:1.08,
+  {id:'fox', name:'キツネ', title:'テナー吹きのコン', info:'テナーとピアノの二刀流。小屋の窓を開けて、山びこと交互に４小節ずつ吹くのが日課。', hint:'小道で緑のスカーフが揺れている。', line:['次の４小節、どうぞ！','ソロ、聴いてく？','今日はよく鳴るなあ'], note:62, scale:1.08,
     wide:[.447,.765,.37,.48,.677,.79], tall:[.46,.757,.414,.561,.746,.803] },
-  {id:'rabbit', name:'ウサギ', title:'一歩と二歩のミミ', info:'石を１つ飛ばすか、隣へ進むか。池を渡る前に耳で高さを測っている。', hint:'草むらに長い耳が２本。', line:['ぴょん、ぴょん！','１つ飛ばしてみる？','あっ、ちょうちょ！'], note:72, scale:.89,
+  {id:'rabbit', name:'ウサギ', title:'ギター弾きのミミ', info:'池の石をひとつ飛ばして、ギターの弦もひとつ飛ばす。得意なコードは６／９。', hint:'草むらに長い耳が２本。', line:['ぴょん、ぴょん！','１つ飛ばしてみる？','あっ、ちょうちょ！'], note:72, scale:.89,
     wide:[.607,.638,.572,.668,.596,.715], tall:[.526,.608,.467,.585,.583,.636] },
   {id:'bear', name:'クマ', title:'ベース弾きのクウ', info:'太い弦をぽろんと鳴らすと、池の水に丸い波が広がる。ハチミツより低音が好き。', hint:'小屋の近くに赤いマフラー。', line:['ぼーん、ぼん。','腹ぺこで低い音が出るよ','４拍、数えるね'], note:48, scale:1.18,
     wide:[.827,.762,.762,.9,.68,.81], tall:[.802,.708,.763,.87,.658,.762] },
-  {id:'squirrel', name:'リス', title:'木の実係のリト', info:'どんぐりを左から順に足して、ここまでに何個あったか覚えている。区間の合計ならお任せ。', hint:'池の手前で、しっぽがくるり。', line:['どんぐり、いる？','今ので何個めだっけ','ほっぺは満員！'], note:69, scale:.94,
+  {id:'squirrel', name:'リス', title:'ドラマーのリト', info:'どんぐりを詰めた小さなドラムセット。曲の頭から拍を数えているから、何拍目かはすぐわかる。', hint:'池の手前で、しっぽがくるり。', line:['どんぐり、いる？','今ので何個めだっけ','ほっぺは満員！'], note:69, scale:.94,
     wide:[.231,.882,.154,.281,.851,.907], tall:[.163,.803,.1,.207,.768,.835] },
-  {id:'duck', name:'アヒル', title:'水面のドラマー、スイ', info:'水かきでこっそり裏拍を刻む。水面が静かなのは、次の一音を待っているから。', hint:'青い池の波紋をたどってみよう。', line:['すいーっ','２拍目と４拍目！','クワッ、クワッ'], note:65, scale:.92,
+  {id:'duck', name:'アヒル', title:'ビブラフォンのスイ', info:'ぽろんと響くと、池にも小さな光の輪。夜は音が消えるまでじっと水面を眺めている。', hint:'青い池の波紋をたどってみよう。', line:['すいーっ','２拍目と４拍目！','クワッ、クワッ'], note:65, scale:.92,
     wide:[.145,.732,.075,.214,.676,.739], tall:[.179,.642,.111,.274,.625,.664] },
-  {id:'bird', name:'青い鳥', title:'メロディ係のルリ', info:'みんなの音を一度で覚えて、違う調で歌い返す。巣箱をノックすると帰ってくる。', hint:'空と同じ色。巣箱を押して呼んでみよう。', line:['ピッ、ピピッ！','風はどっち向き？','高いド、出るよ！'], note:76, scale:.79,
+  {id:'bird', name:'青い鳥', title:'コンガのルリ', info:'左右の翼を交互に使って、低い音と高い音を叩き分ける。巣箱をノックすると帰ってくる。', hint:'空と同じ色。巣箱を押して呼んでみよう。', line:['ピッ、ピピッ！','風はどっち向き？','次は連打するよ！'], note:76, scale:.79,
     wide:[.253,.428,.16,.615,.342,.488], tall:[.284,.464,.18,.514,.363,.506] }
 ]
 const $=s=>document.getElementById(s)
@@ -394,10 +394,11 @@ export function createWorld({onMeet,onGround,onPond,known,paused}) {
       for(let i=0;i<6;i++)burst(W*(i+.5)/6,.48*H,'star',12)
     }
   }
-  function sing(){
-    party=1.4
-    const a=actors[Math.floor(rnd(0,6))]
-    if(animate)burst(a.x,a.crown,'note',2)
+  function sing(active,beat){
+    if(!animate||!active.length)return
+    if(beat===0)party=1.4
+    const a=actors.find(actor=>actor.id===active[Math.floor(rnd(0,active.length))])
+    if(a)burst(a.x,a.crown,'note',beat===0?2:1)
   }
   forest.addEventListener('pointerdown',()=>{visited=true;hideSpeech()})
   $('nest').onclick=()=>{
