@@ -272,6 +272,21 @@
 <h3>復習用の別例</h3>
 <p><a href="https://atcoder.jp/contests/abc378/tasks/abc378_c">ABC378 C – Repeating</a> は左側で最後に現れた同じ値の位置を辞書で求める。条件を「左側で最も近い自分以上の値」に変えたら、単調スタックで何を pop するか？ 同値が残る例で確認する。</p>
 </details>
+<h2>3. 何を固定すれば、残りの 2 つを自由に選べるか</h2>
+<ul>
+<li><a href="https://atcoder.jp/contests/abc218/tasks/abc218_d">ABC218 D – Rectangles</a></li>
+<li><a href="https://atcoder.jp/contests/abc252/tasks/abc252_d">ABC252 D – Distinct Trio</a></li>
+</ul>
+<details>
+<summary>考察</summary>
+<p><strong>Rectangles</strong> は異なる x 座標を 2 本固定する。両方にある y 座標が c 個なら、どの 2 個を選んでも四隅がそろう。よって <code>c * (c - 1) // 2</code> 通り。</p>
+<p><strong>Distinct Trio</strong> は値を 1 つ固定しても、残りから同じ値を 2 個選んでしまう。例えば <code>[1, 2, 3, 3]</code> で 2 を固定すると、残り 3 個から選ぶ 3 通りのうち、両方とも 3 を選ぶ 1 通りは使えない。</p>
+<p>そこで 2 を「選んだ 3 個の値のうち真ん中」と決める。小さい側から 1 個、大きい側から 1 個なら、どう選んでも 3 つの値が異なる。先ほどの例なら <code>1 × 2 = 2</code> 通り。一般に値 v ごとに次を足す。</p>
+<p><code>v 未満の個数 × v の個数 × v より大きい個数</code></p>
+<p>数えるのは添字の組なので、同じ値の出現回数も残す。どの組も真ん中の値は一意に決まり、重複しない。</p>
+<h3>約数の集合積でうまくいかなかった理由</h3>
+<p><a href="https://atcoder.jp/contests/abc249/tasks/abc249_d">ABC249 D – Index Trio</a> で積を 12 に固定する。候補が <code>{2, 3, 4, 6}</code> でも、2 と 3 は組にできない。2 を選んだら相手は 6 に決まる。そこで約数 x ごとに <code>cnt[x] * cnt[12 // x]</code> を足す。</p>
+</details>
 
     <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
   </div>
