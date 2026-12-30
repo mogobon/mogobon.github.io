@@ -182,6 +182,8 @@
 <li><a href="https://atcoder.jp/contests/abc489/tasks/abc489_c">ABC489 C – Meeting Room Reservation</a></li>
 <li><a href="https://atcoder.jp/contests/abc106/tasks/abc106_d">ABC106 D – AtCoder Express 2</a></li>
 </ul>
+<details>
+<summary>考察</summary>
 <p>列車の閉区間は右端に 1 を足し、どちらも対象を <code>[p,q)</code>、予約や列車を <code>[L,R)</code> として考える。</p>
 <table>
 <thead>
@@ -232,11 +234,14 @@
 </tbody>
 </table>
 <p>どちらも左端は 1, 2、右端は 3, 4。独立にソートすると区別できない。106 D では列車を点 <code>(L,R)</code> として記録すれば、同じ列車の両端に条件を課せる。更新がないので二次元累積和で十分。2D BIT でも解ける。</p>
+</details>
 <h2>2. 左右にどこまで伸ばせるか</h2>
 <ul>
 <li><a href="https://atcoder.jp/contests/abc485/tasks/abc485_c">ABC485 C – Different Neighbor</a></li>
 <li><a href="https://atcoder.jp/contests/abc189/tasks/abc189_c">ABC189 C – Mandarin Orange</a></li>
 </ul>
+<details>
+<summary>考察</summary>
 <p>位置 i を固定する。左右に進んで、初めて条件が崩れる位置を L, R とする（0始まり、見つからない側は -1, N）。</p>
 <table>
 <thead>
@@ -266,6 +271,7 @@
 <p>485 C では同じ色の連続区間ごとに境界を共有できる。189 C では基準の高さが変わるので、左右それぞれから単調スタックで直近の小さい値を探す。同じ高さは通過できるので、スタックの末尾が現在値以上の間は pop する。</p>
 <h3>復習用の別例</h3>
 <p><a href="https://atcoder.jp/contests/abc378/tasks/abc378_c">ABC378 C – Repeating</a> は左側で最後に現れた同じ値の位置を辞書で求める。条件を「左側で最も近い自分以上の値」に変えたら、単調スタックで何を pop するか？ 同値が残る例で確認する。</p>
+</details>
 
     <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
   </div>
