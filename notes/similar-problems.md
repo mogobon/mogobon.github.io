@@ -7,6 +7,9 @@ tags: [類題][区間][二分探索]
 - [ABC489 C – Meeting Room Reservation](https://atcoder.jp/contests/abc489/tasks/abc489_c)
 - [ABC106 D – AtCoder Express 2](https://atcoder.jp/contests/abc106/tasks/abc106_d)
 
+<details>
+<summary>考察</summary>
+
 列車の閉区間は右端に 1 を足し、どちらも対象を `[p,q)`、予約や列車を `[L,R)` として考える。
 
 | 数えたいもの | 条件 |
@@ -32,10 +35,15 @@ tags: [類題][区間][二分探索]
 
 どちらも左端は 1, 2、右端は 3, 4。独立にソートすると区別できない。106 D では列車を点 `(L,R)` として記録すれば、同じ列車の両端に条件を課せる。更新がないので二次元累積和で十分。2D BIT でも解ける。
 
+</details>
+
 ## 2. 左右にどこまで伸ばせるか
 
 - [ABC485 C – Different Neighbor](https://atcoder.jp/contests/abc485/tasks/abc485_c)
 - [ABC189 C – Mandarin Orange](https://atcoder.jp/contests/abc189/tasks/abc189_c)
+
+<details>
+<summary>考察</summary>
 
 位置 i を固定する。左右に進んで、初めて条件が崩れる位置を L, R とする（0始まり、見つからない側は -1, N）。
 
@@ -51,3 +59,5 @@ tags: [類題][区間][二分探索]
 ### 復習用の別例
 
 [ABC378 C – Repeating](https://atcoder.jp/contests/abc378/tasks/abc378_c) は左側で最後に現れた同じ値の位置を辞書で求める。条件を「左側で最も近い自分以上の値」に変えたら、単調スタックで何を pop するか？ 同値が残る例で確認する。
+
+</details>
