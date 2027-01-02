@@ -195,30 +195,6 @@ $$</div></p>
 <p><div>$$
 p=\lfloor qx\rfloor \quad\text{または}\quad p=\lceil qx\rceil
 $$</div></p>
-<h2>分母が変わったら何を比較する？</h2>
-<p>$x=0.414$ で $1/2$ と $3/8$ を比べる。</p>
-<table>
-<thead>
-<tr>
-<th>分数</th>
-<th>整数までの距離</th>
-<th>元の誤差</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1/2</td>
-<td>0.172</td>
-<td>0.086</td>
-</tr>
-<tr>
-<td>3/8</td>
-<td>0.312</td>
-<td>0.039</td>
-</tr>
-</tbody>
-</table>
-<p>$|qx-p|$ だけを見ると $1/2$ が勝つ。ところが、それぞれ 2 と 8 で割って元の尺度に戻すと、実際に近いのは $3/8$ だ。<strong>分母を固定したときに省いた割り算は、分母が変わったら必要になる。</strong></p>
 <h2>整数だけで実装する</h2>
 <p>$x=a/b$ と表せるとき、誤差は $|aq-bp|/(bq)$。共通の $b$ は省き、残りは交差積で比較できる。</p>
 <pre class="language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">closest</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span> b<span class="token punctuation">,</span> N<span class="token punctuation">)</span><span class="token punctuation">:</span>
@@ -246,7 +222,6 @@ $$</div></p>
 <p><div>$$
 \frac{a}{b}<\frac{a+c}{b+d}
 $$</div></p>
-<p>分母を払うと左辺に $a(b+d)=ab+ad$ が現れる。そこで、$ad&lt;bc$ の両辺に $ab$ を足す。</p>
 <p><div>$$
 \begin{aligned}
 ab+ad &< ab+bc \\
@@ -259,7 +234,6 @@ $$</div></p>
 <p><div>$$
 \frac{a+c}{b+d}<\frac{c}{d}
 $$</div></p>
-<p>今度は分母を払うと右辺に $c(b+d)=bc+cd$ が現れる。そこで、$ad&lt;bc$ の両辺に $cd$ を足す。</p>
 <p><div>$$
 \begin{aligned}
 ad+cd &< bc+cd \\
