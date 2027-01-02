@@ -272,86 +272,17 @@ b(a+c)-a(b+d)&=bc-ad
 $$</div></p>
 <p>したがって、$b+d&gt;N$ になったら区間の内側に分母が $N$ 以下の分数はない。両端のうち $x$ に近い方を選んで終了できる。</p>
 <h2>端点の単調性</h2>
-<p>$b,d&gt;0$、$k=0,1,2,\ldots$ とする。</p>
-<p><div>$$
-\frac ab<\frac cd\iff bc-ad>0
-$$</div></p>
-<style>
-@media(max-width:600px){
-#endpoint-proof .katex-display{font-size:1em!important}
-#endpoint-proof .katex-display>.katex{font-size:clamp(13px,4.1vw,17px)!important}
-}
-</style>
-<section id="endpoint-proof">
+<p>$b,d&gt;0$ とし、$k$ を非負整数とする。</p>
 <h3>左に進む場合（右端を更新）</h3>
 <p><div>$$
-\begin{aligned}
-R_k&=\frac{c+ka}{d+kb}\\[4pt]
-R_{k+1}&=\frac{c+(k+1)a}{d+(k+1)b}
-\end{aligned}
+R_k:=\frac{c+ka}{d+kb}
 $$</div></p>
-<p><div>$$
-\begin{aligned}
-&R_k-R_{k+1}\\
-&=\frac{A}{(d+kb)(d+(k+1)b)}
-\end{aligned}
-$$</div></p>
-<p><div>$$
-\begin{aligned}
-A&=(c+ka)(d+(k+1)b)\\
- &\quad -(c+(k+1)a)(d+kb)\\
- &=cd+(k+1)bc\\
- &\quad +kad+k(k+1)ab\\
- &\quad -cd-kbc\\
- &\quad -(k+1)ad-k(k+1)ab\\
- &=(k+1)bc-kbc\\
- &\quad +kad-(k+1)ad\\
- &=(k+1)(bc-ad)\\
- &\quad -k(bc-ad)\\
- &=bc-ad>0
-\end{aligned}
-$$</div></p>
-<p><div>$$
-\begin{aligned}
-&R_k-R_{k+1}>0\\
-&\iff \boxed{R_{k+1}<R_k}
-\end{aligned}
-$$</div></p>
+<p>とおくと、同値変形と仮定 $a/b&lt;c/d$ により、$R_k&gt;R_{k+1}$ を示すことができる。</p>
 <h3>右に進む場合（左端を更新）</h3>
 <p><div>$$
-\begin{aligned}
-L_k&=\frac{a+kc}{b+kd}\\[4pt]
-L_{k+1}&=\frac{a+(k+1)c}{b+(k+1)d}
-\end{aligned}
+L_k:=\frac{a+kc}{b+kd}
 $$</div></p>
-<p><div>$$
-\begin{aligned}
-&L_{k+1}-L_k\\
-&=\frac{B}{(b+(k+1)d)(b+kd)}
-\end{aligned}
-$$</div></p>
-<p><div>$$
-\begin{aligned}
-B&=(a+(k+1)c)(b+kd)\\
- &\quad -(a+kc)(b+(k+1)d)\\
- &=ab+kad\\
- &\quad +(k+1)bc+k(k+1)cd\\
- &\quad -ab-(k+1)ad\\
- &\quad -kbc-k(k+1)cd\\
- &=(k+1)bc-kbc\\
- &\quad +kad-(k+1)ad\\
- &=(k+1)(bc-ad)\\
- &\quad -k(bc-ad)\\
- &=bc-ad>0
-\end{aligned}
-$$</div></p>
-<p><div>$$
-\begin{aligned}
-&L_{k+1}-L_k>0\\
-&\iff \boxed{L_k<L_{k+1}}
-\end{aligned}
-$$</div></p>
-</section>
+<p>とおくと、同値変形と仮定 $a/b&lt;c/d$ により、$L_k&lt;L_{k+1}$ を示すことができる。</p>
 <h2>同じ方向に何回進めるか</h2>
 <p>左右の端点を $L=a/b,\ R=c/d$ とする。$x$ が端点に一致したら終了し、以下では $L&lt;x&lt;R$ とする。</p>
 <h3>右に進む場合</h3>
