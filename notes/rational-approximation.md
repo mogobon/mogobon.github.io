@@ -140,90 +140,101 @@ $$
 
 したがって、$b+d>N$ になったら区間の内側に分母が $N$ 以下の分数はない。両端のうち $x$ に近い方を選んで終了できる。
 
-## 何回繰り返しても同じ方向に進むのはなぜか
+## 端点の単調性
 
-$b,d>0$ とし、$a/b<c/d$ とする。以下では、任意の整数 $k\ge 0$ について、更新の前後で端点がどちらに動くかを調べる。
+$b,d>0$、$k=0,1,2,\ldots$ とする。
+
+$$
+\frac ab<\frac cd\iff bc-ad>0
+$$
+
+<style>
+@media(max-width:600px){
+#endpoint-proof .katex-display{font-size:1em!important}
+#endpoint-proof .katex-display>.katex{font-size:clamp(13px,4.1vw,17px)!important}
+}
+</style>
+<section id="endpoint-proof">
 
 ### 左に進む場合（右端を更新）
 
-左端 $a/b$ を固定する。右端を $k$ 回、$k+1$ 回更新した値をそれぞれ
+$$
+\begin{aligned}
+R_k&=\frac{c+ka}{d+kb}\\[4pt]
+R_{k+1}&=\frac{c+(k+1)a}{d+(k+1)b}
+\end{aligned}
+$$
 
-$
-R_k=\frac{c+ka}{d+kb},\qquad
-R_{k+1}=\frac{c+(k+1)a}{d+(k+1)b}
-$
+$$
+\begin{aligned}
+&R_k-R_{k+1}\\
+&=\frac{A}{(d+kb)(d+(k+1)b)}
+\end{aligned}
+$$
 
-とする。$R_{k+1}<R_k$ を示したいので、$R_k-R_{k+1}$ を通分する。
-
-$
-R_k-R_{k+1}
-=\frac{A}{(d+kb)(d+(k+1)b)}
-$
-
-分子 $A$ を展開する。両方の積に現れる $cd$ と $k(k+1)ab$ が打ち消し合う。
-
-$
+$$
 \begin{aligned}
 A&=(c+ka)(d+(k+1)b)\\
  &\quad -(c+(k+1)a)(d+kb)\\
- &=cd+(k+1)bc+kad+k(k+1)ab\\
- &\quad -cd-kbc-(k+1)ad-k(k+1)ab\\
- &=(k+1)bc+kad-kbc-(k+1)ad\\
- &=(k+1)(bc-ad)+k(ad-bc)\\
- &=(ad-bc)\{k-(k+1)\}\\
- &=bc-ad
+ &=cd+(k+1)bc\\
+ &\quad +kad+k(k+1)ab\\
+ &\quad -cd-kbc\\
+ &\quad -(k+1)ad-k(k+1)ab\\
+ &=(k+1)bc-kbc\\
+ &\quad +kad-(k+1)ad\\
+ &=(k+1)(bc-ad)\\
+ &\quad -k(bc-ad)\\
+ &=bc-ad>0
 \end{aligned}
-$
+$$
 
-仮定より $ad<bc$ であり、分母も正なので、
-
-$
-R_k-R_{k+1}
-=\frac{bc-ad}{(d+kb)(d+(k+1)b)}>0
-$
-
-したがって $R_{k+1}<R_k$ となり、右端は更新するたびに左へ動く。
+$$
+\begin{aligned}
+&R_k-R_{k+1}>0\\
+&\iff \boxed{R_{k+1}<R_k}
+\end{aligned}
+$$
 
 ### 右に進む場合（左端を更新）
 
-右端 $c/d$ を固定する。今度は
+$$
+\begin{aligned}
+L_k&=\frac{a+kc}{b+kd}\\[4pt]
+L_{k+1}&=\frac{a+(k+1)c}{b+(k+1)d}
+\end{aligned}
+$$
 
-$
-L_k=\frac{a+kc}{b+kd},\qquad
-L_{k+1}=\frac{a+(k+1)c}{b+(k+1)d}
-$
+$$
+\begin{aligned}
+&L_{k+1}-L_k\\
+&=\frac{B}{(b+(k+1)d)(b+kd)}
+\end{aligned}
+$$
 
-とする。$L_k<L_{k+1}$ を示したいので、差を取る順番を逆にする。
-
-$
-L_{k+1}-L_k
-=\frac{B}{(b+(k+1)d)(b+kd)}
-$
-
-分子 $B$ を展開すると、$ab$ と $k(k+1)cd$ が打ち消し合う。
-
-$
+$$
 \begin{aligned}
 B&=(a+(k+1)c)(b+kd)\\
  &\quad -(a+kc)(b+(k+1)d)\\
- &=ab+kad+(k+1)bc+k(k+1)cd\\
- &\quad -ab-(k+1)ad-kbc-k(k+1)cd\\
- &=kad+(k+1)bc-(k+1)ad-kbc\\
- &=(k+1)(bc-ad)+k(ad-bc)\\
- &=bc-ad
+ &=ab+kad\\
+ &\quad +(k+1)bc+k(k+1)cd\\
+ &\quad -ab-(k+1)ad\\
+ &\quad -kbc-k(k+1)cd\\
+ &=(k+1)bc-kbc\\
+ &\quad +kad-(k+1)ad\\
+ &=(k+1)(bc-ad)\\
+ &\quad -k(bc-ad)\\
+ &=bc-ad>0
 \end{aligned}
-$
+$$
 
-よって、
+$$
+\begin{aligned}
+&L_{k+1}-L_k>0\\
+&\iff \boxed{L_k<L_{k+1}}
+\end{aligned}
+$$
 
-$
-L_{k+1}-L_k
-=\frac{bc-ad}{(b+(k+1)d)(b+kd)}>0
-$
-
-したがって $L_k<L_{k+1}$ となり、左端は更新するたびに右へ動く。
-
-どちらも通分すると分子から $k$ が消える。**何回目の更新でも、差の符号は最初の $ad<bc$ だけで決まる。** したがって、ある回数で $x$ を通り過ぎたら、同じ方向に何回進んでも元の側には戻らない。
+</section>
 
 ## 同じ方向に何回進めるか
 
