@@ -102,3 +102,132 @@ $$
 $$
 
 となる。これで $5/12$ が区間の内側にあるとわかった。では、もっと小さな分母でこの区間に入れるだろうか？
+
+
+## 分母の下限
+
+$2/5<p/q<3/7$ を左右に分けると、整数の差なので
+
+$$
+5p-2q\ge 1,\qquad 3q-7p\ge 1
+$$
+
+となる。$p$ を消すために、左の式を 7 倍、右の式を 5 倍して足す。
+
+$$
+q=7(5p-2q)+5(3q-7p)\ge 12
+$$
+
+つまり $5/12$ は、この区間で分母が最小の分数になる。
+
+一般に $a/b<p/q<c/d$ かつ $bc-ad=1$ なら、同様に
+
+$$
+\begin{aligned}
+q&=d(bp-aq)+b(cq-dp)\\
+&\ge d+b
+\end{aligned}
+$$
+
+が成り立つ。初期区間を $0/1,\ 1/1$ とすると $bc-ad=1$ であり、どちらの端点を媒介分数に置き換えてもこの値は変わらない。
+
+$$
+\begin{aligned}
+(b+d)c-(a+c)d&=bc-ad\\
+b(a+c)-a(b+d)&=bc-ad
+\end{aligned}
+$$
+
+したがって、$b+d>N$ になったら区間の内側に分母が $N$ 以下の分数はない。両端のうち $x$ に近い方を選んで終了できる。
+
+## 同じ方向に何回進めるか
+
+左右の端点を $L=a/b,\ R=c/d$ とする。$x$ が端点に一致したら終了し、以下では $L<x<R$ とする。
+
+### 右に進む場合
+
+右端を固定し、左端を媒介分数で更新する。
+
+$$
+\frac{a}{b}
+\to\frac{a+c}{b+d}
+\to\frac{a+2c}{b+2d}
+\to\cdots\to\frac{a+kc}{b+kd}
+$$
+
+$x$ を超えない条件を、非負整数 $k$ について解く。$c-dx>0$ より、
+
+$$
+\begin{aligned}
+\frac{a+kc}{b+kd}&\le x\\
+k(c-dx)&\le bx-a\\
+k&\le\frac{bx-a}{c-dx}
+\end{aligned}
+$$
+
+一方、更新後の分母にも上限がある。
+
+$$
+b+kd\le N\iff k\le\frac{N-b}{d}
+$$
+
+両方を満たす最大の移動回数は
+
+$$
+k_{\max}=\min\left(
+\left\lfloor\frac{bx-a}{c-dx}\right\rfloor,
+\left\lfloor\frac{N-b}{d}\right\rfloor
+\right)
+$$
+
+となる。
+
+### なぜ分母の上限が必要か
+
+例えば $x=9/10,\ N=5$ とし、初期区間から右へ進む。
+
+$$
+\frac01\to\frac12\to\frac23\to\frac34\to\frac45\to\frac56\to\cdots
+$$
+
+$x$ を超えないという条件だけなら 9 回進める。しかし 5 回目の $5/6$ は、すでに分母が 5 を超えている。したがって $k_{\max}=\min(9,4)=4$ となる。
+
+### 分子の上限は必要か
+
+今回は $0/1$ と $1/1$ の間だけを探索する。どの候補も $0\le p/q\le 1$ を満たすので、
+
+$$
+0\le p\le q\le N
+$$
+
+となり、分子の上限も自動的に満たされる。1 より大きい分数も扱う場合は、分子の上限を別途確認する必要がある。
+
+### 左に進む場合
+
+今度は左端を固定し、右端を媒介分数で更新する。
+
+$$
+\frac{c}{d}
+\to\frac{c+a}{d+b}
+\to\frac{c+2a}{d+2b}
+\to\cdots\to\frac{c+ka}{d+kb}
+$$
+
+$x$ を下回らない条件を解く。$bx-a>0$ より、
+
+$$
+\begin{aligned}
+\frac{c+ka}{d+kb}&\ge x\\
+c-dx&\ge k(bx-a)\\
+k&\le\frac{c-dx}{bx-a}
+\end{aligned}
+$$
+
+分母の条件 $d+kb\le N$ と合わせると、
+
+$$
+k_{\max}=\min\left(
+\left\lfloor\frac{c-dx}{bx-a}\right\rfloor,
+\left\lfloor\frac{N-d}{b}\right\rfloor
+\right)
+$$
