@@ -142,99 +142,23 @@ $$
 
 ## 端点の単調性
 
-$b,d>0$、$k=0,1,2,\ldots$ とする。
-
-$$
-\frac ab<\frac cd\iff bc-ad>0
-$$
-
-<style>
-@media(max-width:600px){
-#endpoint-proof .katex-display{font-size:1em!important}
-#endpoint-proof .katex-display>.katex{font-size:clamp(13px,4.1vw,17px)!important}
-}
-</style>
-<section id="endpoint-proof">
+$b,d>0$ とし、$k$ を非負整数とする。
 
 ### 左に進む場合（右端を更新）
 
 $$
-\begin{aligned}
-R_k&=\frac{c+ka}{d+kb}\\[4pt]
-R_{k+1}&=\frac{c+(k+1)a}{d+(k+1)b}
-\end{aligned}
+R_k:=\frac{c+ka}{d+kb}
 $$
 
-$$
-\begin{aligned}
-&R_k-R_{k+1}\\
-&=\frac{A}{(d+kb)(d+(k+1)b)}
-\end{aligned}
-$$
-
-$$
-\begin{aligned}
-A&=(c+ka)(d+(k+1)b)\\
- &\quad -(c+(k+1)a)(d+kb)\\
- &=cd+(k+1)bc\\
- &\quad +kad+k(k+1)ab\\
- &\quad -cd-kbc\\
- &\quad -(k+1)ad-k(k+1)ab\\
- &=(k+1)bc-kbc\\
- &\quad +kad-(k+1)ad\\
- &=(k+1)(bc-ad)\\
- &\quad -k(bc-ad)\\
- &=bc-ad>0
-\end{aligned}
-$$
-
-$$
-\begin{aligned}
-&R_k-R_{k+1}>0\\
-&\iff \boxed{R_{k+1}<R_k}
-\end{aligned}
-$$
+とおくと、同値変形と仮定 $a/b<c/d$ により、$R_k>R_{k+1}$ を示すことができる。
 
 ### 右に進む場合（左端を更新）
 
 $$
-\begin{aligned}
-L_k&=\frac{a+kc}{b+kd}\\[4pt]
-L_{k+1}&=\frac{a+(k+1)c}{b+(k+1)d}
-\end{aligned}
+L_k:=\frac{a+kc}{b+kd}
 $$
 
-$$
-\begin{aligned}
-&L_{k+1}-L_k\\
-&=\frac{B}{(b+(k+1)d)(b+kd)}
-\end{aligned}
-$$
-
-$$
-\begin{aligned}
-B&=(a+(k+1)c)(b+kd)\\
- &\quad -(a+kc)(b+(k+1)d)\\
- &=ab+kad\\
- &\quad +(k+1)bc+k(k+1)cd\\
- &\quad -ab-(k+1)ad\\
- &\quad -kbc-k(k+1)cd\\
- &=(k+1)bc-kbc\\
- &\quad +kad-(k+1)ad\\
- &=(k+1)(bc-ad)\\
- &\quad -k(bc-ad)\\
- &=bc-ad>0
-\end{aligned}
-$$
-
-$$
-\begin{aligned}
-&L_{k+1}-L_k>0\\
-&\iff \boxed{L_k<L_{k+1}}
-\end{aligned}
-$$
-
-</section>
+とおくと、同値変形と仮定 $a/b<c/d$ により、$L_k<L_{k+1}$ を示すことができる。
 
 ## 同じ方向に何回進めるか
 
