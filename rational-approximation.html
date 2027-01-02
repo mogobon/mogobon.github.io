@@ -1,0 +1,351 @@
+
+  <!DOCTYPE html>
+  <html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>有理数近似</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" integrity="sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prism-themes@1.9.0/themes/prism-vsc-dark-plus.css">
+    <!--<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.css">-->
+    <style>
+        body {
+        background: #f7f8fa;
+        color: #222;
+        font-family: 'Inter', 'Noto Sans JP', Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        }
+        .note {
+        max-width: 800px;
+        margin: 2em auto;
+        background: #fff;
+        padding: 2em 2.5em;
+        border-radius: 12px;
+        box-shadow: 0 4px 24px #0001;
+        }
+        h1, h2, h3 {
+        color: #2b6cb0;
+        margin-top: 1.5em;
+        }
+        a { color: #3182ce; text-decoration: underline; transition: color 0.2s; }
+        a:hover { color: #2c5282; }
+
+        /* コード用 */
+        pre[class*="language-"] {
+        border-radius: 6px;
+        margin: 1.5em 0;
+        }
+        pre {
+          position: relative;
+          max-height: 38em; /* 1行1.28em×30行=38em程度で調整 */
+          overflow-y: auto;
+          padding-top: 2.2em; /* ボタン分の余白 */
+        }
+        code[class*="language-"], pre[class*="language-"] {
+        font-family: 'Cascadia Mono', 'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace;
+        font-size: 94%;
+        }
+        <!--pre.line-numbers > code {
+            padding-top: 0.1em; /* お好みで調整 */
+            position: relative;
+        }-->
+        code:not([class*="language-"]) {
+          background: #f5f2f0;
+          color: #c7254e;
+          padding: 0.2em 0.4em;
+          border-radius: 4px;
+          font-size: 0.95em;
+          font-family: 'Cascadia Mono', 'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace;
+        }
+
+        /* 行番号 */
+        /*
+        .line-numbers .line-numbers-rows { border-right: 1px solid #ddd; }
+        .line-numbers .line-numbers-rows > span {
+          padding-top: 0.2em;
+          padding-bottom: 0.1065em;
+        }*/
+
+        /*.line-numbers-rows > span:before { color: #999; }*/
+        
+        /* KaTeX 改善版 */
+        /*.katex {
+        font-size: 1.1em;
+        }*/
+        
+        /* ディスプレイ数式の修正 */
+        .katex-display {
+        display: block !important;
+        margin: 1.5em 0 !important;
+        text-align: center !important;
+        overflow-x: auto;
+        overflow-y: hidden;
+        }
+        
+        /* 段落内のディスプレイ数式も確実にブロック表示 */
+        p .katex-display {
+        display: block !important;
+        margin: 1.5em 0 !important;
+        }
+        
+        /* インライン数式 */
+        .katex:not(.katex-display) {
+        display: inline-block;
+        margin-left: 0.1em;
+        margin-right: 0.1em;
+        }
+
+        hr { border: none; border-top: 1px solid #e2e8f0; margin: 2em 0; }
+        ul { padding-left: 1.2em; }
+
+  /* コードブロックが50行以上の場合スクロール（preに直接適用） */
+
+        aside {
+          display: block;
+          background: #f0f8ff;
+          padding: 1em 1.2em;
+          margin: 1.5em 0;
+          border-radius: 12px;
+          color: #222;
+        }
+
+        #backToNotesBtn {
+          position: fixed;
+          top: 1.2em;
+          left: 1.2em;
+          z-index: 1000;
+          padding: 0.6em 1.2em;
+          border-radius: 32px;
+          background: #7ed957; /* 黄緑色 */
+          color: #fff;
+          font-size: 1em;
+          font-weight: 500;
+          border: none;
+          box-shadow: 0 2px 8px #2193b022;
+          cursor: pointer;
+          opacity: 0.92;
+          transition: opacity 0.2s, background 0.2s;
+          text-decoration: none;
+          display: inline-block;
+        }
+        #backToNotesBtn:hover {
+          opacity: 1;
+          background: #5bbf2b; /* 濃い黄緑色 */
+        }
+
+        #scrollTopBtn {
+          /* インラインで青色指定されていても、CSSで色とホバーを上書き */
+          background: #3182ce !important; /* 青色 */
+          color: #fff;
+          text-decoration: none;
+          box-shadow: 0 2px 8px #0002;
+          font-size: 1.1em;
+          cursor: pointer;
+          opacity: 0.8;
+          transition: opacity 0.2s, background 0.2s;
+          display: inline-block;
+          position: fixed;
+          right: 2.2em;
+          bottom: 2.2em;
+          z-index: 999;
+          padding: 0.7em 1.2em;
+          border-radius: 50px;
+        }
+        #scrollTopBtn:hover {
+          opacity: 1;
+          background: #205493 !important; /* 濃い青色 */
+        }
+
+        @media (max-width: 600px) {
+          .katex, .katex-display {
+            font-size: 1.15em !important;
+          }
+        }
+    </style>
+  </head>
+  <body>
+    <!-- <div id="scrollTopBtn">
+  ↑ トップへ戻る
+</div> -->
+<script>
+  document.getElementById('scrollTopBtn').onclick = function() {
+    window.scrollTo({top:0,behavior:'smooth'});
+    return false;
+  };
+</script>
+  
+  <div class="note">
+    <h1>有理数近似</h1>
+<p>$x$ にできるだけ近い分数 $p/q$ を作りたい。ここでは $0 \le x \le 1$ とし、分子は $0 \le p \le N$、分母は $1 \le q \le N$ の整数とする。</p>
+<h2>分母を固定する</h2>
+<p>分子と分母を両方動かすと候補は $N(N+1)$ 個。片方を固定したら、もう片方はどこまで絞れるだろう？</p>
+<p>例えば $x=0.414$、$q=8$ とする。</p>
+<p><div>$$
+\left|x-\frac{p}{8}\right|=\frac{|3.312-p|}{8}
+$$</div></p>
+<p>分母はどの候補も同じ。あとは数直線上で 3.312 に最も近い整数を探せばいい。3 より左に行けば 3 より遠く、4 より右に行けば 4 より遠い。だから 3 と 4 だけ調べれば十分。</p>
+<p>一般には $p=\lfloor qx\rfloor$ と $p=\lceil qx\rceil$ の高々 2 候補になる。$qx$ が整数なら候補は一致し、小数部分が 0.5 なら両方が同じ距離になる。</p>
+<h2>分母を動かしてみる</h2>
+<p>$N=10$ とする。「次へ」で分母を 1 ずつ増やす。数直線は $qx$ の前後の整数を拡大したもの。</p>
+<style>
+#rat-demo{max-width:480px;margin:20px auto;border:1px solid #bdced9;background:#f6fafc;color:#183348;border-radius:16px;padding:16px;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}
+#rat-demo .row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#rat-demo button,#rat-demo select{font:inherit;padding:7px 10px;background:white;border:1px solid #adc2d1;border-radius:8px;color:#183348;cursor:pointer}
+#rat-demo button:last-child{background:#165579;color:white}
+#rat-demo button:disabled{opacity:.4}
+#rat-demo .track{height:4px;margin:52px 26px 44px;background:#a2bdcc;position:relative}
+#rat-demo .track span{position:absolute;transform:translateX(-50%);text-align:center;top:7px}
+#rat-demo .track b{position:absolute;transform:translateX(-50%);top:-35px;color:#006d61}
+#rat-demo .track b:after{display:block;content:"";margin:6px auto;width:12px;height:12px;border-radius:50%;background:#008676}
+#rat-demo .best{background:#dbf3ed;color:#07574f;padding:10px;margin:12px 0;border-radius:8px}
+</style>
+<div id="rat-demo">
+<div class="row"><label>x = <select aria-label="近似する値"><option value="414">0.414</option><option value="500">0.5</option></select></label><strong></strong></div>
+<div class="track"><span style="left:0"></span><span style="left:100%"></span><b></b></div>
+<div aria-live="polite"><div class="cand"></div><div class="best"></div></div>
+<div class="row"><button>最初へ</button><button>戻る</button><button>次へ</button></div>
+</div>
+<script>
+(()=>{
+const el=document.getElementById('rat-demo'), get=s=>el.querySelector(s);
+const [first,prev,next]=el.querySelectorAll('button'), [lo,hi]=el.querySelectorAll('span');
+let q=8;
+function draw(){
+const a=Number(get('select').value), t=a*q, l=Math.floor(t/1000);
+get('strong').textContent='q = '+q+' / 10';
+lo.textContent=l;hi.textContent=l+1;
+get('b').style.left=(t%1000)/10+'%';get('b').textContent=t/1000;
+let p=0,d=1,e=a;
+for(let j=1;j<=q;j++){
+const u=Math.floor(a*j/1000), v=Math.ceil(a*j/1000);
+const options=[...new Set([u,v])];
+if(j===q)get('.cand').textContent='候補　'+options.map(i=>i+'/'+j).join(' と ');
+for(const i of options){
+const z=Math.abs(a*j-1000*i);
+if(z*d<e*j){p=i;d=j;e=z}
+}
+}
+get('.best').textContent='分母 '+q+' 以下の最良例　'+p+'/'+d+'　誤差 '+(e/(1000*d)).toFixed(6);
+first.disabled=prev.disabled=q===1;next.disabled=q===10;
+}
+first.onclick=()=>{q=1;draw()};prev.onclick=()=>{q--;draw()};next.onclick=()=>{q++;draw()};get('select').onchange=draw;draw();
+})();
+</script>
+<h2>分母が変わったら何を比較する？</h2>
+<p>$x=0.414$ で $1/2$ と $3/8$ を比べる。</p>
+<table>
+<thead>
+<tr>
+<th>分数</th>
+<th>整数までの距離</th>
+<th>元の誤差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1/2</td>
+<td>0.172</td>
+<td>0.086</td>
+</tr>
+<tr>
+<td>3/8</td>
+<td>0.312</td>
+<td>0.039</td>
+</tr>
+</tbody>
+</table>
+<p>$|qx-p|$ だけを見ると $1/2$ が勝つ。ところが、それぞれ 2 と 8 で割って元の尺度に戻すと、実際に近いのは $3/8$ だ。<strong>分母を固定したときに省いた割り算は、分母が変わったら必要になる。</strong></p>
+<h2>整数だけで実装する</h2>
+<p>$x=a/b$ と表せるとき、誤差は $|aq-bp|/(bq)$。共通の $b$ は省き、残りは交差積で比較できる。</p>
+<pre class="language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">closest</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span> b<span class="token punctuation">,</span> N<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    p0<span class="token punctuation">,</span> q0 <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">1</span>
+    best <span class="token operator">=</span> a
+    <span class="token keyword">for</span> q <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> N <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        l <span class="token operator">=</span> a <span class="token operator">*</span> q <span class="token operator">//</span> b
+        r <span class="token operator">=</span> <span class="token punctuation">(</span>a <span class="token operator">*</span> q <span class="token operator">+</span> b <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">//</span> b
+        <span class="token keyword">for</span> p <span class="token keyword">in</span> <span class="token punctuation">(</span>l<span class="token punctuation">,</span> r<span class="token punctuation">)</span><span class="token punctuation">:</span>
+            e <span class="token operator">=</span> <span class="token builtin">abs</span><span class="token punctuation">(</span>a <span class="token operator">*</span> q <span class="token operator">-</span> b <span class="token operator">*</span> p<span class="token punctuation">)</span>
+            <span class="token keyword">if</span> e <span class="token operator">*</span> q0 <span class="token operator">&lt;</span> best <span class="token operator">*</span> q<span class="token punctuation">:</span>
+                p0<span class="token punctuation">,</span> q0<span class="token punctuation">,</span> best <span class="token operator">=</span> p<span class="token punctuation">,</span> q<span class="token punctuation">,</span> e
+    <span class="token keyword">return</span> p0<span class="token punctuation">,</span> q0
+
+<span class="token keyword">print</span><span class="token punctuation">(</span>closest<span class="token punctuation">(</span><span class="token number">414</span><span class="token punctuation">,</span> <span class="token number">1000</span><span class="token punctuation">,</span> <span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">)</span>  <span class="token comment"># (2, 5)</span>
+</code></pre>
+<p>各分母につき調べる分子は高々 2 個。時間計算量は $O(N)$、追加空間は $O(1)$。</p>
+<h2>次の一手</h2>
+<p>今度は分母の全探索も省きたい。$2/5 &lt; 0.414 &lt; 3/7$ まで絞れたとき、この 2 つの分数の間に、分母が 10 以下の分数はあるだろうか？</p>
+
+    <div style="margin-bottom:1em;"><a href="/notes.html">ノート一覧に戻る</a></div>
+  </div>
+
+    <!-- Prism.js & 言語 & line-numbers -->
+    <style>
+      pre {
+        position: relative;
+      }
+      .copy-btn {
+        position: absolute;
+        top: 0.18em;
+        right: 0.18em;
+        background: #222;
+        color: #fff;
+        border: 1.5px solid #888;
+        border-radius: 5px;
+        padding: 0.13em 0.6em;
+        font-size: 0.92em;
+        cursor: pointer;
+        opacity: 0.85;
+        z-index: 10;
+        transition: opacity 0.2s, background 0.2s, border 0.2s;
+        box-shadow: 0 2px 6px #0002;
+      }
+      .copy-btn:hover {
+        opacity: 1;
+        background: #000;
+        border-color: #222;
+        box-shadow: 0 2px 8px #0004;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-python.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-c.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-cpp.min.js"></script>
+    <!--<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/line-numbers/prism-line-numbers.min.js"></script>-->
+    <script>
+      Prism.highlightAll();
+      // コードブロックにコピーボタン追加
+      document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('pre > code').forEach(function(codeBlock) {
+          var pre = codeBlock.parentElement;
+          if (pre.querySelector('.copy-btn')) return;
+          var btn = document.createElement('button');
+          btn.className = 'copy-btn';
+          btn.textContent = 'copy';
+          btn.onclick = function() {
+            navigator.clipboard.writeText(codeBlock.textContent);
+            btn.textContent = 'copied!';
+            setTimeout(function(){ btn.textContent = 'copy'; }, 1200);
+          };
+          pre.appendChild(btn);
+        });
+      });
+    </script>
+    <!-- KaTeX本体とauto-render拡張 -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" integrity="sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+        renderMathInElement(document.body, {
+            delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "$", right: "$", display: false},
+            ],
+            throwOnError: false
+        });
+        });
+    </script>
+  </body>
+  </html>
+    
