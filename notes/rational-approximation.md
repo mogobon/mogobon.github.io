@@ -6,66 +6,27 @@ $x$ にできるだけ近い分数 $p/q$ を作りたい。ここでは $0 \le x
 
 ## 分母を固定する
 
-分子と分母を両方動かすと候補は $N(N+1)$ 個。片方を固定したら、もう片方はどこまで絞れるだろう？
-
-例えば $x=0.414$、$q=8$ とする。
+求めたいのは
 
 $$
-\left|x-\frac{p}{8}\right|=\frac{|3.312-p|}{8}
+\underset{p,q}{\arg\min}\left|x-\frac{p}{q}\right|
 $$
 
-分母はどの候補も同じ。あとは数直線上で 3.312 に最も近い整数を探せばいい。3 より左に行けば 3 より遠く、4 より右に行けば 4 より遠い。だから 3 と 4 だけ調べれば十分。
+である。分母 $q$ を固定すると、
 
-一般には $p=\lfloor qx\rfloor$ と $p=\lceil qx\rceil$ の高々 2 候補になる。$qx$ が整数なら候補は一致し、小数部分が 0.5 なら両方が同じ距離になる。
+$$
+\begin{aligned}
+\underset{p}{\arg\min}\left|x-\frac{p}{q}\right|
+&=\underset{p}{\arg\min}\frac{1}{q}|qx-p| \\
+&=\underset{p}{\arg\min}|qx-p|
+\end{aligned}
+$$
 
-## 分母を動かしてみる
+となる。したがって、$qx$ に最も近い整数を求めるには、次の高々 2 つを調べればよい。
 
-$N=10$ とする。「次へ」で分母を 1 ずつ増やす。数直線は $qx$ の前後の整数を拡大したもの。
-
-<style>
-#rat-demo{max-width:480px;margin:20px auto;border:1px solid #bdced9;background:#f6fafc;color:#183348;border-radius:16px;padding:16px;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums}
-#rat-demo .row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-#rat-demo button,#rat-demo select{font:inherit;padding:7px 10px;background:white;border:1px solid #adc2d1;border-radius:8px;color:#183348;cursor:pointer}
-#rat-demo button:last-child{background:#165579;color:white}
-#rat-demo button:disabled{opacity:.4}
-#rat-demo .track{height:4px;margin:52px 26px 44px;background:#a2bdcc;position:relative}
-#rat-demo .track span{position:absolute;transform:translateX(-50%);text-align:center;top:7px}
-#rat-demo .track b{position:absolute;transform:translateX(-50%);top:-35px;color:#006d61}
-#rat-demo .track b:after{display:block;content:"";margin:6px auto;width:12px;height:12px;border-radius:50%;background:#008676}
-#rat-demo .best{background:#dbf3ed;color:#07574f;padding:10px;margin:12px 0;border-radius:8px}
-</style>
-<div id="rat-demo">
-<div class="row"><label>x = <select aria-label="近似する値"><option value="414">0.414</option><option value="500">0.5</option></select></label><strong></strong></div>
-<div class="track"><span style="left:0"></span><span style="left:100%"></span><b></b></div>
-<div aria-live="polite"><div class="cand"></div><div class="best"></div></div>
-<div class="row"><button>最初へ</button><button>戻る</button><button>次へ</button></div>
-</div>
-<script>
-(()=>{
-const el=document.getElementById('rat-demo'), get=s=>el.querySelector(s);
-const [first,prev,next]=el.querySelectorAll('button'), [lo,hi]=el.querySelectorAll('span');
-let q=8;
-function draw(){
-const a=Number(get('select').value), t=a*q, l=Math.floor(t/1000);
-get('strong').textContent='q = '+q+' / 10';
-lo.textContent=l;hi.textContent=l+1;
-get('b').style.left=(t%1000)/10+'%';get('b').textContent=t/1000;
-let p=0,d=1,e=a;
-for(let j=1;j<=q;j++){
-const u=Math.floor(a*j/1000), v=Math.ceil(a*j/1000);
-const options=[...new Set([u,v])];
-if(j===q)get('.cand').textContent='候補　'+options.map(i=>i+'/'+j).join(' と ');
-for(const i of options){
-const z=Math.abs(a*j-1000*i);
-if(z*d<e*j){p=i;d=j;e=z}
-}
-}
-get('.best').textContent='分母 '+q+' 以下の最良例　'+p+'/'+d+'　誤差 '+(e/(1000*d)).toFixed(6);
-first.disabled=prev.disabled=q===1;next.disabled=q===10;
-}
-first.onclick=()=>{q=1;draw()};prev.onclick=()=>{q--;draw()};next.onclick=()=>{q++;draw()};get('select').onchange=draw;draw();
-})();
-</script>
+$$
+p=\lfloor qx\rfloor \quad\text{または}\quad p=\lceil qx\rceil
+$$
 
 ## 分母が変わったら何を比較する？
 
